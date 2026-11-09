@@ -136,3 +136,4 @@ k6 run load-test.js
 - **Mã ngành kinh doanh:** 6311 (Xử lý dữ liệu) và 6312 (Cổng thông tin điện tử).
 - **Thuế suất GTGT:** 0% theo quy định áp dụng cho dịch vụ phần mềm.
 - **Tuân thủ tiêu chuẩn thẩm định giá:** Bộ hồ sơ tài sản so sánh của ValDex đáp ứng đầy đủ điều kiện Điều 17 Tiêu chuẩn Thẩm định giá Việt Nam số 08.
+# sogia_ecosystem_v1
