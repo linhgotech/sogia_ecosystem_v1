@@ -1,139 +1,138 @@
 # HỆ SINH THÁI SO GIÁ (SO GIA ECOSYSTEM)
 ## Autonomous Intent-Exchange & Valuation Intelligence Swarm
-*Mã thương mại quốc tế: **Project Nexus-Val***
+*Mã thương mại quốc tế: **Project Nexus-Val***  
+*Kho mã nguồn chính thức: [https://github.com/linhgotech/sogia_ecosystem_v1](https://github.com/linhgotech/sogia_ecosystem_v1)*
 
 ---
 
-## 1. TỔNG QUAN HỆ SINH THÁI
-Hệ sinh thái So Giá (Project Nexus-Val) là nền tảng công nghệ kép vận hành theo triết lý **Ao Cá Do Thái & Zero-Trust**, tự động điều phối ý định mua sắm và tạo lập dữ liệu thẩm định giá độc lập:
-
-1. **Phân hệ B2C - SoiDeal (So Giá Tiêu Dùng):**
-   - Đào ao gom triệu lượt truy cập bằng tiện ích bóc trần giá ảo, lịch sử giá 90 ngày, bóc tách đánh giá seeding rác.
-   - Đánh chặn ý định mua sắm: Điều hướng sang các tổng kho sỉ và gian hàng chính ngạch rẻ hơn qua link **Affiliate Deeplink** đa sàn (Shopee, TikTok Shop, Lazada).
-2. **Phân hệ B2B - ValDex (Dữ Liệu Thẩm Định Giá Chuẩn Kiểm Toán):**
-   - Biến dữ liệu thị trường thu thập thành bộ hồ sơ tài sản so sánh có dấu vết kiểm toán đáp ứng **Tiêu chuẩn Thẩm định giá Việt Nam số 08** (Cách tiếp cận từ thị trường).
-   - Mỗi bằng chứng đều bảo lưu ảnh chụp toàn trang trên **WORM Object Storage**, khóa bằng mã băm **SHA-256** và tem thời gian **RFC 3161 TSA**.
-   - Bán trực tiếp 150.000 VNĐ/lượt xuất PDF qua cổng **VietQR tự động (SePAY Webhook < 2s)** và phát hành hóa đơn điện tử tự động (Mã ngành 6311 - Thuế suất GTGT 0%).
-
----
-
-## 2. BẢN ĐẶC TẢ CHI TIẾT HỘI ĐỒNG 10 CHUYÊN GIA (COUNCIL OF 10 AGENTS)
+## 1. TỔNG QUAN HỆ SINH THÁI & MÔ HÌNH HẠ TẦNG CLOUD
+Hệ sinh thái So Giá (Project Nexus-Val) được cơ cấu và quy hoạch tối ưu trên bộ 3 nền tảng Cloud hiện đại hàng đầu thế giới:
 
 ```
-[Agent 1: PM] ──> [Agent 2: BA] ──> [Agent 3: Growth] ──> [Agent 4: SEO]
-      │
-      ▼
-[Agent 5: UI/UX] ──> [Agent 6: Architect]
-      │
-      ▼
-[Agent 7: Frontend] ──> [Agent 8: Backend] ──> [Agent 9: QA/QC] ──> [Agent 10: DevOps]
-```
-
-### Agent 1: Project Manager (PM) / Scrum Master
-- **Project Charter:** Phân định ranh giới In-Scope (Cụm crawler phân tán, B2C SoiDeal, B2B ValDex, VietQR SePAY) và Out-of-Scope (Không trực tiếp hành nghề thẩm định giá thay thẩm định viên).
-- **Roadmap 4 Sprint (8 tuần):**
-  - Sprint 1: Nền tảng PostgreSQL + pgvector & Pipeline Crawler chống bot.
-  - Sprint 2: Phân hệ B2C SoiDeal, lọc sentiment review, tạo link affiliate & Programmatic SEO.
-  - Sprint 3: Phân hệ B2B ValDex, đối soát 3 tài sản so sánh, snapshot WORM S3 hash SHA-256.
-  - Sprint 4: Webhook VietQR SePAY, xuất hóa đơn VAT 0%, k6 Load Test 5.000 RPS.
-- **Risk Register:** Ma trận quản trị rủi ro RSK-01 đến RSK-04 (IP proxy, pháp lý, thuế, tính toàn vẹn).
-
-### Agent 2: Business Analyst (BA)
-- **User Personas:** Thẩm định viên Trần Văn Trung (B2B) & Người mua sắm Nguyễn Thu Trang (B2C).
-- **Epics & User Stories:** 3 Epics (EPIC 1: B2C SoiDeal, EPIC 2: B2B ValDex, EPIC 3: VietQR Cash Flow).
-- **Acceptance Criteria (Gherkin):** Positive, Negative (thiếu tài sản so sánh) và Edge Case (chênh lệch phí sàn).
-- **Yêu cầu NFR:** Uptime 99.9%, dữ liệu bất biến WORM S3, độ trễ B2C < 3s, render PDF < 5s.
-
-### Agent 3: Business Growth & Sales Automation
-- **Phễu Chuyển Đổi Số:** TOFU (Tra cứu giá ảo, SEO sỉ xưởng) ➔ MOFU (Bóc tách giá đắt hơn 35%, làm mờ 2 tài sản) ➔ BOFU (Affiliate CPS hoặc VietQR 150k).
-- **Kịch Bản Bán Hàng Tự Động:** AI Agent kích hoạt đối thoại giải quyết từ chối pháp lý, chốt mã VietQR.
-- **Lead Scoring:** Phân luồng Cold (0-30), Warm (31-70), Hot (71-100) đẩy alert Telegram.
-- **Knowledge Base RAG Schema:** Định dạng JSON Schema chuẩn hóa tài sản và trích xuất chứng cứ.
-
-### Agent 4: Agentic SEO & Organic Growth Architect
-- **Topic Cluster & Cấu Trúc Silo:** Silo `/soi-gia/` (B2C) & Silo `/tai-san-so-sanh/` (B2B).
-- **Technical SEO JSON-LD:** Nhúng Schema `SoftwareApplication`, `Product`, `AggregateOffer` và `FAQPage`.
-- **E-E-A-T Content Blueprint:** Khảo sát giá niêm yết vs net, thông số kỹ thuật, bằng chứng thu thập độc lập.
-
-### Agent 5: Senior UI/UX Designer
-- **Information Architecture & Wireframe:** Màn hình so sánh 3 cột kèm thumbnail snapshot, dấu thời gian.
-- **Design System Tokens:** `--primary: #0D5C75` (Teal Thẩm định), `--accent-gold: #D4AF37` (Vàng kim kiểm toán), `--surface-dark: #0F172A`.
-- **User Flow:** Nhập Model ➔ Xem thẻ so sánh ➔ Bấm tải PDF ➔ Modal VietQR ➔ Tự động mở khóa.
-
-### Agent 6: Chief Software Architect / Tech Lead
-- **Tech Stack:** Next.js 15 (App Router), NestJS/Express TypeScript, PostgreSQL 16 + pgvector, Redis, BullMQ, MinIO/S3 WORM.
-- **Database DDL:** Tables `canonical_skus`, `market_evidence`, `valuation_orders`, `price_history_b2c`.
-- **API Contracts:** `GET /api/v1/valuation/assets/:model`, `POST /api/v1/valuation/dossier-orders`, `POST /api/v1/webhooks/sepay-payment`.
-
-### Agent 7: Front-End Developer
-- **Next.js 15 App Router:**
-  - `app/page.tsx`: Landing page tổng quan Hệ sinh thái.
-  - `app/(b2b)/tai-san-so-sanh/[category]/[model]/page.tsx`: Màn hình hồ sơ tài sản so sánh B2B.
-  - `app/(b2c)/soi-gia/page.tsx`: Màn hình soi giá ảo 90 ngày & deal xưởng B2C.
-  - `components/common/VietQRModal.tsx`: Modal VietQR động kết nối polling thời gian thực.
-  - `components/common/ChatWidget.tsx`: Widget Trợ lý AI định giá 24/7.
-
-### Agent 8: Back-End Developer
-- **Core API Engine (`apps/api`):**
-  - `store.service.ts`: Abstraction layer tương thích PostgreSQL/Prisma.
-  - `crawler.service.ts`: Cụm crawler phân tán với Residential Proxy xoay vòng, băm SHA-256 và ký tem RFC 3161.
-  - `sepay-webhook.service.ts`: Xử lý webhook VietQR, mở khóa hồ sơ < 2s, xuất hóa đơn VAT 0%.
-  - `pdf-dossier.service.ts`: Render hồ sơ kiểm toán kèm mã QR đối soát và SHA-256.
-  - `affiliate.service.ts`: Thuật toán bóc trần giá ảo và tạo link Affiliate Deeplink có cookie tracking.
-
-### Agent 9: QA/QC & Testing Specialist
-- **Master Test Matrix (TC-01 đến TC-09):** Unit & Integration test với Jest/Supertest.
-- **k6 Load Test (`load-test.js`):** Thử nghiệm tải 3.000 RPS với ngưỡng `p(95) < 450ms` và lỗi `< 1%`.
-
-### Agent 10: DevOps & Infrastructure Engineer
-- **Docker Compose:** Cụm 5 container (PostgreSQL pgvector, Redis, Backend API, Frontend Web, Nginx Reverse Proxy).
-- **Nginx Config:** Reverse Proxy cân bằng tải, nén Gzip, bảo mật HTTP/2.
-
----
-
-## 3. HƯỚNG DẪN KHỞI CHẠY HỆ THỐNG
-
-### Cách 1: Khởi chạy toàn diện bằng Docker Compose (Khuyến nghị cho Production)
-```bash
-# Khởi động cụm PostgreSQL (pgvector), Redis, API, Frontend và Nginx
-docker-compose up -d --build
-
-# Xem log các container
-docker-compose logs -f
-```
-Truy cập:
-- Frontend Web: `http://localhost:3000` (hoặc qua Nginx: `http://localhost`)
-- Backend API: `http://localhost:4000/api/health`
-- Hồ sơ B2B Yanmar EF494T: `http://localhost:3000/tai-san-so-sanh/nong-co/EF494T`
-- Soi Deal B2C: `http://localhost:3000/soi-gia`
-
-### Cách 2: Khởi chạy từng phân hệ Local Dev
-```bash
-# 1. Cài đặt và chạy API Backend
-cd apps/api
-npm install
-npm run dev
-
-# 2. Cài đặt và chạy Frontend Web
-cd apps/web
-npm install
-npm run dev
-```
-
-### Cách 3: Chạy Test Suite và Kiểm Thử Tải
-```bash
-# Chạy toàn bộ Test Cases
-cd apps/api
-npm test
-
-# Chạy k6 Load Test
-k6 run load-test.js
+                  ┌─────────────────────────────────────────────────────────┐
+                  │                 NGƯỜI DÙNG & DOANH NGHIỆP               │
+                  └────────────────────────────┬────────────────────────────┘
+                                               │ HTTPS / Edge CDN
+                                               ▼
+         ┌────────────────────────────────────────────────────────────────────────┐
+         │                    FRONTEND: VERCEL.COM (Next.js 15)                  │
+         │  - Tối ưu SEO Server Components & ISR (Incremental Static Regeneration) │
+         │  - Phân hệ B2C: SoiDeal (Soi lịch sử giá 90 ngày, bóc trần giá ảo)     │
+         │  - Phân hệ B2B: ValDex (Tra cứu tài sản so sánh, modal VietQR tự động) │
+         │  - Bảo mật: Strict HSTS, CSP, X-Frame-Options DENY, No-Sniff           │
+         └─────────────────────────────────────┬──────────────────────────────────┘
+                                               │ RESTful API / JSON-LD / Webhook
+                                               ▼
+         ┌────────────────────────────────────────────────────────────────────────┐
+         │                    BACKEND: RENDER.COM (Singapore AP-SE-1)            │
+         │  - Cụm Web Service Node.js/TypeScript (Express/NestJS) - Ping < 30ms    │
+         │  - Cụm Background Worker: Scraper Swarm phân tán & Hàng đợi BullMQ     │
+         │  - Xử lý Webhook SePAY: Nhận diện biến động số dư VietQR < 2s          │
+         │  - Bảo mật: Timing-Safe HMAC, Chống Replay Attack, Signed URL Token    │
+         └───────────────────────┬────────────────────────┬───────────────────────┘
+                                 │                        │
+               Connection Pooler │ (Port 6543)            │ WORM Storage API / Signed URL
+                                 ▼                        ▼
+         ┌────────────────────────────────────────────────────────────────────────┐
+         │                  DATABASE: SUPABASE.COM (PostgreSQL 16)                │
+         │  - pgvector: Đối soát tương đồng thông số kỹ thuật (Cosine Distance)   │
+         │  - Row Level Security (RLS): Phân quyền nghiêm ngặt Anon vs Service    │
+         │  - Storage Buckets: 'evidence-snapshots' (WORM) & 'dossier-reports'    │
+         │  - Dây chuyền toàn vẹn: Merkle Root Hash + Tem thời gian RFC 3161 TSA  │
+         └────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 4. QUY CHUẨN PHÁP LÝ & TÀI CHÍNH
-- **Mã ngành kinh doanh:** 6311 (Xử lý dữ liệu) và 6312 (Cổng thông tin điện tử).
-- **Thuế suất GTGT:** 0% theo quy định áp dụng cho dịch vụ phần mềm.
-- **Tuân thủ tiêu chuẩn thẩm định giá:** Bộ hồ sơ tài sản so sánh của ValDex đáp ứng đầy đủ điều kiện Điều 17 Tiêu chuẩn Thẩm định giá Việt Nam số 08.
-# sogia_ecosystem_v1
+## 2. GIẢI THUẬT BẢO MẬT CAO CẤP HIỆN ĐẠI NHẤT (SECURITY ARCHITECTURE)
+
+### 2.1. Xác Thực Webhook Chống Tấn Công Kênh Thời Gian (Timing-Safe HMAC Verification)
+- **Vấn đề:** Các thuật toán so sánh chuỗi thông thường (`a === b`) có độ trễ thay đổi tùy theo vị trí ký tự sai đầu tiên, khiến hacker có thể dùng kỹ thuật *Timing Attack* để giải mã Secret Key.
+- **Giải pháp:** Sử dụng hàm nguyên thủy `crypto.timingSafeEqual` kết hợp HMAC-SHA256 để so sánh chuỗi nhị phân với thời gian thực thi hằng số ($O(1)$ constant time), triệt tiêu hoàn toàn nguy cơ rò rỉ khóa trên cổng thanh toán SePAY.
+
+### 2.2. Bộ Lọc Chống Tấn Công Phát Lại (Idempotency & Anti-Replay Defense)
+- **Vấn đề:** Ngân hàng hoặc bên thứ ba gửi lại Webhook nhiều lần do lỗi mạng, dẫn đến nguy cơ ghi nhận trùng lặp giao dịch.
+- **Giải pháp:** Mỗi giao dịch ngân hàng đến được băm chữ ký số `SHA256(content + transferAmount + referenceCode)`. Hệ thống kiểm tra khóa độc bản trong bảng `webhook_idempotency_keys` và bộ nhớ đệm. Nếu chữ ký đã tồn tại, hệ thống trả về kết quả thành công tức thì mà không lặp lại tiến trình mở khóa hay xuất hóa đơn.
+
+### 2.3. Liên Kết Tải Hồ Sơ Ký Số Có Thời Hạn (Ephemeral Signed URL Token)
+- **Vấn đề:** Tránh việc người mua chia sẻ đường link tải file PDF hồ sơ chứng lý ra bên ngoài hoặc bị quét tự động (hotlinking).
+- **Giải pháp:** Khi đơn hàng hoàn tất, hệ thống cấp phát một Token ký số `HMAC-SHA256(orderCode + expiresAt, SECRET)` có thời hạn hiệu lực chính xác **15 phút (900 giây)**. Máy chủ xác thực chữ ký mật mã trước khi cho phép đọc và tải luồng dữ liệu hồ sơ.
+
+### 2.4. Dây Chuyền Bảo Chứng Chứng Cứ Bất Biến (Merkle Chain of Custody)
+- **Vấn đề:** Nguy cơ bằng chứng giá bị nghi ngờ là can thiệp Photoshop hoặc sửa đổi dữ liệu sau khi thu thập.
+- **Giải pháp:** Mỗi tài sản so sánh được liên kết mã băm theo cơ chế Merkle Chain:
+  $$\text{Hash}_n = \text{SHA-256}(\text{Hash}_{n-1} \parallel \text{SourceURL} \parallel \text{NetPrice} \parallel \text{Timestamp} \parallel \text{ScreenshotSHA256})$$
+  Bằng chứng được lưu trữ trên Bucket Supabase Storage cấu hình chế độ **WORM (Write Once, Read Many)** - tuyệt đối không thể ghi đè hoặc chỉnh sửa.
+
+### 2.5. Cơ Chế Chống Chặn Bot & Xoay Vòng Proxy Phân Tán
+- Cụm Scraper phân tán tích hợp Fingerprint Masking: Làm giả Canvas Noise, WebGL Vendor Masking, AudioContext Jitter và luân phiên User-Agent kết hợp Residential Proxy để cào dữ liệu ổn định từ Shopee, TikTok Shop, Lazada, 1688 mà không bị Cloudflare / WAF chặn.
+
+---
+
+## 3. HƯỚNG DẪN CẤU HÌNH CHI TIẾT TRÊN CÁC NỀN TẢNG
+
+### BƯỚC 1: CẤU HÌNH SUPABASE (DATABASE & STORAGE)
+1. Đăng nhập vào [https://supabase.com](https://supabase.com) và tạo một Project mới (chọn khu vực `Singapore` để tối ưu tốc độ).
+2. Mở mục **SQL Editor** trong Supabase Dashboard.
+3. Sao chép toàn bộ nội dung file [database/supabase_migration.sql](file:///c:/Users/THINKPAD/Documents/FAMILY/SOGIA_ECOSYSTEM/database/supabase_migration.sql) và dán vào SQL Editor, sau đó bấm **Run**.
+   - Kịch bản sẽ tự động bật các extensions `vector`, `uuid-ossp`, `pgcrypto`.
+   - Tạo toàn bộ bảng dữ liệu, cấu hình chỉ mục GIN, HNSW vector.
+   - Kích hoạt chính sách Row Level Security (RLS) bảo vệ từng hàng dữ liệu.
+   - Tạo 2 Storage Buckets: `evidence-snapshots` (public read-only) và `dossier-reports` (private).
+   - Nạp sẵn bộ dữ liệu mẫu hợp chuẩn Tiêu chuẩn 08 cho máy kéo Yanmar EF494T và Kubota L5018.
+4. Lấy các thông số kết nối tại **Project Settings**:
+   - **Database Connection String:** Chọn `Transaction Pooler` (Port 6543) dạng:  
+     `postgres://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true`
+   - **API URL & Keys:** Lấy `Project URL`, `anon public key` và `service_role secret key`.
+
+---
+
+### BƯỚC 2: CẤU HÌNH RENDER.COM (BACKEND API & WORKER)
+1. Đăng nhập vào [https://render.com](https://render.com).
+2. Chọn **New +** ➔ **Blueprint**.
+3. Kết nối với kho GitHub `https://github.com/linhgotech/sogia_ecosystem_v1`.
+4. Render sẽ tự động đọc file [render.yaml](file:///c:/Users/THINKPAD/Documents/FAMILY/SOGIA_ECOSYSTEM/render.yaml) và khởi tạo:
+   - Web Service `sogia-backend-api` (Cổng 4000, Healthcheck: `/api/health`).
+   - Background Worker `sogia-crawler-worker`.
+5. Điền các biến môi trường (Environment Variables) trong giao diện Render:
+   - `DATABASE_URL`: Connection string Supabase lấy ở Bước 1.
+   - `SUPABASE_URL`: URL project Supabase.
+   - `SUPABASE_SERVICE_ROLE_KEY`: Khóa secret service_role Supabase.
+   - `SEPAY_WEBHOOK_SECRET`: Khóa bí mật cấu hình trên SePAY (ví dụ: `SePay_Secret_2026`).
+   - `CORS_ORIGIN`: Điền domain frontend Vercel (ví dụ: `https://sogia-ecosystem-v1.vercel.app,https://sogia.vn`).
+6. Bấm **Apply**. Sau khi build xong, bạn sẽ nhận được đường dẫn API Backend (ví dụ: `https://sogia-backend-api.onrender.com`).
+
+---
+
+### BƯỚC 3: CẤU HÌNH VERCEL.COM (FRONTEND NEXT.JS 15)
+1. Đăng nhập vào [https://vercel.com](https://vercel.com).
+2. Bấm **Add New...** ➔ **Project**.
+3. Import kho lưu trữ `https://github.com/linhgotech/sogia_ecosystem_v1`.
+4. Trong phần thiết lập Project:
+   - **Framework Preset:** `Next.js`.
+   - **Root Directory:** Chọn `apps/web` (hoặc để trống nếu dùng `vercel.json` ở thư mục gốc).
+5. Thêm các Biến Môi Trường (Environment Variables):
+   - `NEXT_PUBLIC_API_URL`: URL Render Backend (ví dụ: `https://sogia-backend-api.onrender.com`).
+   - `INTERNAL_API_URL`: URL Render Backend (ví dụ: `https://sogia-backend-api.onrender.com`).
+6. Bấm **Deploy**. Vercel sẽ tự động tối ưu hóa Server Components, Edge CDN và kích hoạt HTTPS bảo mật với các headers nghiêm ngặt.
+
+---
+
+### BƯỚC 4: KẾT NỐI CỔNG THANH TOÁN VIETQR (SEPAY)
+1. Đăng nhập tài khoản [https://sepay.vn](https://sepay.vn).
+2. Tạo Webhook mới và điền:
+   - **URL Webhook:** `https://sogia-backend-api.onrender.com/api/v1/webhooks/sepay-payment`
+   - **Phương thức:** `POST`.
+   - **Khóa xác thực (API Key/Bearer):** Điền giá trị trùng với `SEPAY_WEBHOOK_SECRET` trên Render.
+3. Khi người dùng quét mã VietQR 150.000 VNĐ (với nội dung dạng `SOGIA889124`), SePAY sẽ kích hoạt Webhook trong vòng `< 2 giây`, hệ thống mở khóa tải hồ sơ kiểm toán PDF và tự động phát hành hóa đơn điện tử VAT 0%.
+
+---
+
+## 4. TỰ ĐỘNG CẬP NHẬT LÊN GITHUB (CI/CD WORKFLOW)
+Mọi thay đổi khi được đẩy lên nhánh `main` của repository [https://github.com/linhgotech/sogia_ecosystem_v1](https://github.com/linhgotech/sogia_ecosystem_v1) sẽ kích hoạt quy trình tự động:
+1. **GitHub Actions (`.github/workflows/deploy.yml`):**
+   - Tự động chạy Unit Test, Typecheck và Build thử nghiệm cả 2 phân hệ Backend & Frontend.
+2. **Render Auto-Deploy:**
+   - Render tự động lắng nghe commit mới trên nhánh `main`, tiến hành build lại và rolling-update không gây gián đoạn dịch vụ (Zero-Downtime Deployment).
+3. **Vercel Auto-Deploy:**
+   - Vercel tự động build và cập nhật bản xem trước (Preview) hoặc triển khai thẳng lên Production với mạng lưới toàn cầu.

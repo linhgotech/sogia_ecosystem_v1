@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { MarketEvidenceItem } from '../types';
+import { securityService } from './security.service';
 
 export interface CrawlTarget {
   sku_id: string;
@@ -18,9 +19,13 @@ export class CrawlerService {
     'res-vn-danang-03.oxylabs.io:8001'
   ];
 
+  // Lưu trữ mã băm block trước đó phục vụ Merkle Chain of Custody
+  private lastEvidenceHash = '0000000000000000000000000000000000000000000000000000000000000000';
+
   /**
    * Giả lập tiến trình cào dữ liệu phân tán có gắn residential proxy xoay vòng,
-   * chụp ảnh màn hình full-page, băm SHA-256 bất biến và đóng dấu thời gian RFC 3161
+   * chụp ảnh màn hình full-page, băm SHA-256 bất biến, đóng dấu thời gian RFC 3161
+   * và thiết lập Dây chuyền bảo chứng toàn vẹn (Chain of Custody).
    */
   async crawlAndCaptureEvidence(target: CrawlTarget): Promise<MarketEvidenceItem> {
     const selectedProxy = this.proxyPool[Math.floor(Math.random() * this.proxyPool.length)];
@@ -34,6 +39,16 @@ export class CrawlerService {
 
     // Giả lập dấu thời gian RFC 3161 chuẩn TSA
     const rfc3161Token = `TOKEN_RFC3161_VNPT_TSA_${new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14)}_SHA256_${sha256Checksum.substring(0, 16)}`;
+
+    // Tính mã băm Merkle Chained Hash
+    const chainedHash = securityService.calculateChainedEvidenceHash({
+      previousHash: this.lastEvidenceHash,
+      sourceUrl: target.source_url,
+      netPrice: target.net_estimated_price,
+      scrapedAt: timestampIso,
+      screenshotSha256: sha256Checksum
+    });
+    this.lastEvidenceHash = chainedHash;
 
     const s3Key = `evidence/${new Date().getFullYear()}/${String(new Date().getMonth() + 1).padStart(2, '0')}/${crypto.randomUUID()}.png`;
 

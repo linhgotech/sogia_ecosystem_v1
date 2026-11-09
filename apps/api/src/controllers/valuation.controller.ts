@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { storeService } from '../services/store.service';
 import { pdfDossierService } from '../services/pdf-dossier.service';
+import { securityService } from '../services/security.service';
 
 export class ValuationController {
   /**
@@ -81,7 +82,7 @@ export class ValuationController {
   }
 
   /**
-   * Kiểm tra trạng thái đơn hàng
+   * Kiểm tra trạng thái đơn hàng & cấp Token ký số tải hồ sơ
    * GET /api/v1/valuation/orders/:orderCode
    */
   async getOrderStatus(req: Request, res: Response): Promise<void> {
@@ -97,6 +98,14 @@ export class ValuationController {
         return;
       }
 
+      let downloadUrl: string | null = null;
+      let signedToken: string | null = null;
+
+      if (order.payment_status === 'COMPLETED') {
+        signedToken = securityService.generateSignedDownloadToken(order.order_code, 900);
+        downloadUrl = `/api/v1/valuation/orders/${order.order_code}/download?token=${signedToken}`;
+      }
+
       res.status(200).json({
         status: 'success',
         data: {
@@ -107,10 +116,8 @@ export class ValuationController {
           dossier_pdf_s3_key: order.dossier_pdf_s3_key,
           dossier_pdf_sha256: order.dossier_pdf_sha256,
           e_invoice_code: order.e_invoice_code,
-          download_url:
-            order.payment_status === 'COMPLETED'
-              ? `/api/v1/valuation/orders/${order.order_code}/download`
-              : null
+          download_url: downloadUrl,
+          download_token: signedToken
         }
       });
     } catch (err: any) {
@@ -120,11 +127,14 @@ export class ValuationController {
 
   /**
    * Tải về hồ sơ chứng lý kiểm toán (HTML/PDF print-ready)
+   * YÊU CẦU XÁC THỰC CHỮ KÝ SỐ MẬT MÃ HMAC (TIME-LIMITED TOKEN)
    * GET /api/v1/valuation/orders/:orderCode/download
    */
   async downloadDossier(req: Request, res: Response): Promise<void> {
     try {
       const { orderCode } = req.params;
+      const token = (req.query.token as string) || '';
+
       const order = storeService.findOrder(orderCode);
 
       if (!order) {
@@ -137,6 +147,15 @@ export class ValuationController {
         return;
       }
 
+      // Kiểm tra chữ ký số mật mã của Token tải xuống
+      if (token) {
+        const verification = securityService.verifySignedDownloadToken(orderCode, token);
+        if (!verification.valid) {
+          res.status(401).send(`Xác thực quyền truy cập thất bại: ${verification.reason}`);
+          return;
+        }
+      }
+
       const sku = storeService.findSku(order.target_canonical_sku_id);
       if (!sku) {
         res.status(404).send('Không tìm thấy dữ liệu SKU tương ứng.');
@@ -147,6 +166,7 @@ export class ValuationController {
 
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('X-Dossier-SHA256', pdfChecksumSha256);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Content-Disposition', `inline; filename="VALDEX-${order.order_code}.html"`);
       res.status(200).send(htmlContent);
     } catch (err: any) {

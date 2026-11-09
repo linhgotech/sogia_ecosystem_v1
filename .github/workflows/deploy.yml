@@ -1,0 +1,51 @@
+name: CI/CD Pipeline - So Gia Ecosystem
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-test:
+    name: Build, Audit & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Validate Backend API
+        run: |
+          cd apps/api
+          npm install
+          npm run build
+          npm test
+
+      - name: Validate Frontend Web
+        run: |
+          cd apps/web
+          npm install
+          npm run build
+
+  deploy-trigger:
+    name: Auto Deploy Trigger (Render & Vercel)
+    needs: validate-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render Deploy Hook (If Configured)
+        run: |
+          if [ -n "${{ secrets.RENDER_DEPLOY_HOOK_URL }}" ]; then
+            echo "Kích hoạt Render Deploy Hook..."
+            curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+          else
+            echo "Render tự động deploy qua kết nối trực tiếp với GitHub Repository (Git Push Trigger)."
+          fi

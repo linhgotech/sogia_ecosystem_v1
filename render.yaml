@@ -1,0 +1,64 @@
+# =====================================================================
+# RENDER.COM INFRASTRUCTURE BLUEPRINT (IAAS)
+# Hệ Sinh Thái So Giá (Project Nexus-Val)
+# Region: Singapore (ap-southeast-1) - Tối ưu độ trễ cho Việt Nam (< 30ms)
+# =====================================================================
+
+services:
+  # 1. API BACKEND CORE SERVICE (EXPRESS / TYPESCRIPT)
+  - type: web
+    name: sogia-backend-api
+    runtime: node
+    region: singapore
+    plan: starter
+    rootDir: apps/api
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        sync: false # Nhập connection string Supabase Transaction Pooler (Port 6543)
+      - key: SUPABASE_URL
+        sync: false # Nhập URL project Supabase (https://xyz.supabase.co)
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false # Khóa bí mật Service Role của Supabase
+      - key: SEPAY_WEBHOOK_SECRET
+        sync: false # Khóa bí mật Webhook SePAY
+      - key: CORS_ORIGIN
+        value: "https://sogia.vn,https://valdex.vn,https://*.vercel.app,http://localhost:3000"
+      - key: JWT_SECRET
+        generateValue: true
+
+  # 2. BACKGROUND WORKER: CỤM CRAWLER & XỬ LÝ HÀNG ĐỢI BULLMQ
+  - type: worker
+    name: sogia-crawler-worker
+    runtime: node
+    region: singapore
+    plan: starter
+    rootDir: apps/api
+    buildCommand: npm install && npm run build
+    startCommand: node dist/main.js
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromService:
+          type: web
+          name: sogia-backend-api
+          envVarKey: DATABASE_URL
+      - key: SUPABASE_URL
+        fromService:
+          type: web
+          name: sogia-backend-api
+          envVarKey: SUPABASE_URL
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        fromService:
+          type: web
+          name: sogia-backend-api
+          envVarKey: SUPABASE_SERVICE_ROLE_KEY
