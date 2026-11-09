@@ -10,7 +10,7 @@ export class ValuationController {
    */
   async getAssetByModel(req: Request, res: Response): Promise<void> {
     try {
-      const { model } = req.params;
+      const model = String(req.params.model || '');
       const sku = storeService.findSku(model);
 
       if (!sku) {
@@ -87,7 +87,7 @@ export class ValuationController {
    */
   async getOrderStatus(req: Request, res: Response): Promise<void> {
     try {
-      const { orderCode } = req.params;
+      const orderCode = String(req.params.orderCode || '');
       const order = storeService.findOrder(orderCode);
 
       if (!order) {
@@ -132,8 +132,8 @@ export class ValuationController {
    */
   async downloadDossier(req: Request, res: Response): Promise<void> {
     try {
-      const { orderCode } = req.params;
-      const token = (req.query.token as string) || '';
+      const orderCode = String(req.params.orderCode || '');
+      const token = String(req.query.token || '');
 
       const order = storeService.findOrder(orderCode);
 

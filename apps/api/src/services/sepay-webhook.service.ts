@@ -65,7 +65,7 @@ export class SepayWebhookService {
         payment_status: 'UNDERPAID',
         bank_reference: referenceCode || 'UNDERPAID_DETECTED'
       });
-      return { success: false, orderCode, message: 'Phát hiện chuyển thiếu tiền thanh toán.' };
+      return { success: false, orderCode, message: 'Phát hiện chuyển thiếu tiền thanh toán (Underpaid amount detected).' };
     }
 
     // 4. Lấy SKU mục tiêu để render hồ sơ chứng lý

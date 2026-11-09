@@ -184,6 +184,7 @@ class StoreService {
 
     for (const [_, item] of this.skus.entries()) {
       if (
+        item.id.toUpperCase() === key ||
         item.model_number.toUpperCase() === key ||
         item.sku_code.toUpperCase() === key ||
         item.canonical_name.toUpperCase().includes(key)
