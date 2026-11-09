@@ -1,0 +1,27 @@
+{
+  "name": "sogia-ecosystem",
+  "version": "1.0.0",
+  "description": "Nexus-Val: Autonomous Intent-Exchange & Valuation Intelligence Swarm",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "npm run lint --workspaces",
+    "db:migrate": "npm run db:migrate --workspace=apps/api",
+    "db:seed": "npm run db:seed --workspace=apps/api",
+    "test:load": "k6 run load-test.js"
+  },
+  "keywords": [
+    "valuation",
+    "price-comparison",
+    "audit-ready",
+    "affiliate",
+    "vietqr"
+  ],
+  "author": "Hội đồng 10 Chuyên gia Cấp cao SOGIA",
+  "license": "UNLICENSED"
+}

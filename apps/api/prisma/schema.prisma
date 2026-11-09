@@ -1,0 +1,92 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model CanonicalSku {
+  id             String           @id @default(uuid()) @db.Uuid
+  skuCode        String           @unique @map("sku_code") @db.VarChar(100)
+  brandName      String           @map("brand_name") @db.VarChar(100)
+  modelNumber    String           @map("model_number") @db.VarChar(100)
+  categoryId     String           @map("category_id") @db.VarChar(50)
+  canonicalName  String           @map("canonical_name")
+  technicalSpecs Json             @default("{}") @map("technical_specs")
+  evidences      MarketEvidence[]
+  orders         ValuationOrder[]
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at")
+
+  @@index([brandName, modelNumber])
+  @@map("canonical_skus")
+}
+
+model MarketEvidence {
+  id                     String       @id @default(uuid()) @db.Uuid
+  canonicalSkuId         String       @map("canonical_sku_id") @db.Uuid
+  canonicalSku           CanonicalSku @relation(fields: [canonicalSkuId], references: [id], onDelete: Cascade)
+  sourceDomain           String       @map("source_domain") @db.VarChar(150)
+  sellerLegalName        String?      @map("seller_legal_name") @db.VarChar(255)
+  sellerTaxId            String?      @map("seller_tax_id") @db.VarChar(50)
+  sourceUrl              String       @map("source_url")
+  listedPrice            Decimal      @map("listed_price") @db.Decimal(15, 2)
+  netEstimatedPrice      Decimal      @map("net_estimated_price") @db.Decimal(15, 2)
+  priceVariancePercentage Decimal     @default(0.00) @map("price_variance_percentage") @db.Decimal(5, 2)
+  currency               String       @default("VND") @db.VarChar(10)
+  screenshotS3Key        String       @map("screenshot_s3_key")
+  screenshotSha256       String       @map("screenshot_sha256") @db.VarChar(64)
+  rfc3161TimestampToken  String?      @map("rfc3161_timestamp_token")
+  scrapedAt              DateTime     @map("scraped_at")
+  isActive               Boolean      @default(true) @map("is_active")
+  rawPayload             Json?        @default("{}") @map("raw_payload")
+  createdAt              DateTime     @default(now()) @map("created_at")
+
+  @@index([canonicalSkuId])
+  @@index([screenshotSha256])
+  @@map("market_evidence")
+}
+
+model ValuationOrder {
+  id                  String       @id @default(uuid()) @db.Uuid
+  orderCode           String       @unique @map("order_code") @db.VarChar(50)
+  appraiserEmail      String       @map("appraiser_email") @db.VarChar(255)
+  appraiserPhone      String?      @map("appraiser_phone") @db.VarChar(50)
+  appraiserOrg        String?      @map("appraiser_org") @db.VarChar(255)
+  canonicalSkuId      String       @map("target_canonical_sku_id") @db.Uuid
+  canonicalSku        CanonicalSku @relation(fields: [canonicalSkuId], references: [id])
+  amount              Decimal      @default(150000.00) @db.Decimal(12, 2)
+  paymentStatus       String       @default("PENDING") @map("payment_status")
+  sepayTransactionId  String?      @map("sepay_transaction_id") @db.VarChar(100)
+  bankReference       String?      @map("bank_reference") @db.VarChar(100)
+  dossierPdfKey       String?      @map("dossier_pdf_s3_key")
+  dossierPdfSha256    String?      @map("dossier_pdf_sha256") @db.VarChar(64)
+  eInvoiceCode        String?      @map("e_invoice_code") @db.VarChar(100)
+  paidAt              DateTime?    @map("paid_at")
+  createdAt           DateTime     @default(now()) @map("created_at")
+  updatedAt           DateTime     @default(now()) @updatedAt @map("updated_at")
+
+  @@index([orderCode])
+  @@index([paymentStatus])
+  @@map("valuation_orders")
+}
+
+model PriceHistoryB2C {
+  id                 String   @id @default(uuid()) @db.Uuid
+  productUrl         String   @map("product_url")
+  platform           String   @db.VarChar(50)
+  merchantName       String?  @map("merchant_name") @db.VarChar(255)
+  productTitle       String   @map("product_title")
+  currentPrice       Decimal  @map("current_price") @db.Decimal(15, 2)
+  originalPrice      Decimal? @map("original_price") @db.Decimal(15, 2)
+  discountRate       Decimal? @map("discount_rate") @db.Decimal(5, 2)
+  fakeSaleDetected   Boolean  @default(false) @map("fake_sale_detected")
+  fakeSaleRiskLevel  String   @default("LOW") @map("fake_sale_risk_level") @db.VarChar(20)
+  affiliateDeeplink  String?  @map("affiliate_deeplink")
+  recordedAt         DateTime @default(now()) @map("recorded_at")
+
+  @@index([productUrl])
+  @@map("price_history_b2c")
+}
