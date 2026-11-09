@@ -5,134 +5,93 @@
 
 ---
 
-## 1. TỔNG QUAN HỆ SINH THÁI & MÔ HÌNH HẠ TẦNG CLOUD
-Hệ sinh thái So Giá (Project Nexus-Val) được cơ cấu và quy hoạch tối ưu trên bộ 3 nền tảng Cloud hiện đại hàng đầu thế giới:
+## 1. TỔNG QUAN HẠ TẦNG CLOUD TỐI ƯU CHI PHÍ ($0 VẬN HÀNH)
+Hệ sinh thái được cấu hình để chạy **hoàn toàn miễn phí 100%** hoặc chi phí tối thiểu trên bộ 3 nền tảng Cloud hiện đại:
 
-```
-                  ┌─────────────────────────────────────────────────────────┐
-                  │                 NGƯỜI DÙNG & DOANH NGHIỆP               │
-                  └────────────────────────────┬────────────────────────────┘
-                                               │ HTTPS / Edge CDN
-                                               ▼
-         ┌────────────────────────────────────────────────────────────────────────┐
-         │                    FRONTEND: VERCEL.COM (Next.js 15)                  │
-         │  - Tối ưu SEO Server Components & ISR (Incremental Static Regeneration) │
-         │  - Phân hệ B2C: SoiDeal (Soi lịch sử giá 90 ngày, bóc trần giá ảo)     │
-         │  - Phân hệ B2B: ValDex (Tra cứu tài sản so sánh, modal VietQR tự động) │
-         │  - Bảo mật: Strict HSTS, CSP, X-Frame-Options DENY, No-Sniff           │
-         └─────────────────────────────────────┬──────────────────────────────────┘
-                                               │ RESTful API / JSON-LD / Webhook
-                                               ▼
-         ┌────────────────────────────────────────────────────────────────────────┐
-         │                    BACKEND: RENDER.COM (Singapore AP-SE-1)            │
-         │  - Cụm Web Service Node.js/TypeScript (Express/NestJS) - Ping < 30ms    │
-         │  - Cụm Background Worker: Scraper Swarm phân tán & Hàng đợi BullMQ     │
-         │  - Xử lý Webhook SePAY: Nhận diện biến động số dư VietQR < 2s          │
-         │  - Bảo mật: Timing-Safe HMAC, Chống Replay Attack, Signed URL Token    │
-         └───────────────────────┬────────────────────────┬───────────────────────┘
-                                 │                        │
-               Connection Pooler │ (Port 6543)            │ WORM Storage API / Signed URL
-                                 ▼                        ▼
-         ┌────────────────────────────────────────────────────────────────────────┐
-         │                  DATABASE: SUPABASE.COM (PostgreSQL 16)                │
-         │  - pgvector: Đối soát tương đồng thông số kỹ thuật (Cosine Distance)   │
-         │  - Row Level Security (RLS): Phân quyền nghiêm ngặt Anon vs Service    │
-         │  - Storage Buckets: 'evidence-snapshots' (WORM) & 'dossier-reports'    │
-         │  - Dây chuyền toàn vẹn: Merkle Root Hash + Tem thời gian RFC 3161 TSA  │
-         └────────────────────────────────────────────────────────────────────────┘
-```
+1. **Database:** [Supabase.com](https://supabase.com) (Gói Free: 500MB Database, 1GB File Storage WORM, pgvector, RLS).
+2. **Backend API & Crawler:** [Render.com](https://render.com) (**Web Service - Gói Free 100%**, tích hợp ngầm cụm cào dữ liệu trong cùng tiến trình Node.js).
+3. **Frontend Web:** [Vercel.com](https://vercel.com) (Gói Hobby Free 100%, Next.js 15 App Router, Edge Network toàn cầu).
 
 ---
 
-## 2. GIẢI THUẬT BẢO MẬT CAO CẤP HIỆN ĐẠI NHẤT (SECURITY ARCHITECTURE)
+## 2. HƯỚNG DẪN THIẾT LẬP CHI TIẾT TRÊN RENDER.COM (NEW ➔ WEB SERVICE)
 
-### 2.1. Xác Thực Webhook Chống Tấn Công Kênh Thời Gian (Timing-Safe HMAC Verification)
-- **Vấn đề:** Các thuật toán so sánh chuỗi thông thường (`a === b`) có độ trễ thay đổi tùy theo vị trí ký tự sai đầu tiên, khiến hacker có thể dùng kỹ thuật *Timing Attack* để giải mã Secret Key.
-- **Giải pháp:** Sử dụng hàm nguyên thủy `crypto.timingSafeEqual` kết hợp HMAC-SHA256 để so sánh chuỗi nhị phân với thời gian thực thi hằng số ($O(1)$ constant time), triệt tiêu hoàn toàn nguy cơ rò rỉ khóa trên cổng thanh toán SePAY.
+> [!TIP]
+> Thay vì dùng tính năng *Blueprint* (vốn có thể kích hoạt dịch vụ trả phí hoặc yêu cầu thẻ visa), bạn tạo trực tiếp **Web Service (Free Instance Type)** theo đúng các bước dưới đây để được **miễn phí 100%**.
 
-### 2.2. Bộ Lọc Chống Tấn Công Phát Lại (Idempotency & Anti-Replay Defense)
-- **Vấn đề:** Ngân hàng hoặc bên thứ ba gửi lại Webhook nhiều lần do lỗi mạng, dẫn đến nguy cơ ghi nhận trùng lặp giao dịch.
-- **Giải pháp:** Mỗi giao dịch ngân hàng đến được băm chữ ký số `SHA256(content + transferAmount + referenceCode)`. Hệ thống kiểm tra khóa độc bản trong bảng `webhook_idempotency_keys` và bộ nhớ đệm. Nếu chữ ký đã tồn tại, hệ thống trả về kết quả thành công tức thì mà không lặp lại tiến trình mở khóa hay xuất hóa đơn.
+### Các Bước Cấu Hình Từng Trường (Field-by-Field):
 
-### 2.3. Liên Kết Tải Hồ Sơ Ký Số Có Thời Hạn (Ephemeral Signed URL Token)
-- **Vấn đề:** Tránh việc người mua chia sẻ đường link tải file PDF hồ sơ chứng lý ra bên ngoài hoặc bị quét tự động (hotlinking).
-- **Giải pháp:** Khi đơn hàng hoàn tất, hệ thống cấp phát một Token ký số `HMAC-SHA256(orderCode + expiresAt, SECRET)` có thời hạn hiệu lực chính xác **15 phút (900 giây)**. Máy chủ xác thực chữ ký mật mã trước khi cho phép đọc và tải luồng dữ liệu hồ sơ.
+1. Đăng nhập [https://dashboard.render.com](https://dashboard.render.com).
+2. Bấm nút **New +** ở góc trên cùng bên phải ➔ Chọn **Web Service**.
+3. Chọn mục **Build and deploy from a Git repository** ➔ Kết nối với kho:  
+   `https://github.com/linhgotech/sogia_ecosystem_v1`
+4. Điền các trường thông số như sau:
 
-### 2.4. Dây Chuyền Bảo Chứng Chứng Cứ Bất Biến (Merkle Chain of Custody)
-- **Vấn đề:** Nguy cơ bằng chứng giá bị nghi ngờ là can thiệp Photoshop hoặc sửa đổi dữ liệu sau khi thu thập.
-- **Giải pháp:** Mỗi tài sản so sánh được liên kết mã băm theo cơ chế Merkle Chain:
-  $$\text{Hash}_n = \text{SHA-256}(\text{Hash}_{n-1} \parallel \text{SourceURL} \parallel \text{NetPrice} \parallel \text{Timestamp} \parallel \text{ScreenshotSHA256})$$
-  Bằng chứng được lưu trữ trên Bucket Supabase Storage cấu hình chế độ **WORM (Write Once, Read Many)** - tuyệt đối không thể ghi đè hoặc chỉnh sửa.
+| Tên Trường (Field) | Giá Trị Cần Điền | Giải Thích Chi Tiết |
+| :--- | :--- | :--- |
+| **Name** | `sogia-backend-api` | Tên dịch vụ trên Render (tùy chọn) |
+| **Region** | `Singapore (Southeast Asia)` | **Bắt buộc**: Tối ưu độ trễ ping về Việt Nam (< 30ms) |
+| **Branch** | `main` | Nhánh chứa mã nguồn chính thức |
+| **Root Directory** | `apps/api` | **Rất quan trọng**: Trỏ trực tiếp vào thư mục backend API |
+| **Runtime** | `Node` | Môi trường thực thi Node.js LTS |
+| **Build Command** | `npm install && npm run build` | Lệnh cài đặt dependencies và biên dịch TypeScript |
+| **Start Command** | `npm start` | Khởi động máy chủ Node.js (`dist/main.js`) |
+| **Instance Type** | **Free ($0/month)** | **Chọn gói Free** để không phát sinh chi phí |
 
-### 2.5. Cơ Chế Chống Chặn Bot & Xoay Vòng Proxy Phân Tán
-- Cụm Scraper phân tán tích hợp Fingerprint Masking: Làm giả Canvas Noise, WebGL Vendor Masking, AudioContext Jitter và luân phiên User-Agent kết hợp Residential Proxy để cào dữ liệu ổn định từ Shopee, TikTok Shop, Lazada, 1688 mà không bị Cloudflare / WAF chặn.
+*(Lưu ý: Nếu bạn để trống ô Root Directory thì Build Command sẽ là `npm run build:api` và Start Command là `npm run start:api`).*
 
----
+5. Mở rộng phần **Advanced** (Cài đặt nâng cao):
+   - **Health Check Path:** Điền `/api/health` (Render sẽ thăm dò đường dẫn này để xác nhận máy chủ đã hoạt động ổn định).
+   - **Auto-Deploy:** Chọn `Yes` (Tự động cập nhật khi bạn push code lên GitHub).
 
-## 3. HƯỚNG DẪN CẤU HÌNH CHI TIẾT TRÊN CÁC NỀN TẢNG
+6. Thêm các Biến Môi Trường tại mục **Environment Variables** (Add Environment Variable):
 
-### BƯỚC 1: CẤU HÌNH SUPABASE (DATABASE & STORAGE)
-1. Đăng nhập vào [https://supabase.com](https://supabase.com) và tạo một Project mới (chọn khu vực `Singapore` để tối ưu tốc độ).
-2. Mở mục **SQL Editor** trong Supabase Dashboard.
-3. Sao chép toàn bộ nội dung file [database/supabase_migration.sql](file:///c:/Users/THINKPAD/Documents/FAMILY/SOGIA_ECOSYSTEM/database/supabase_migration.sql) và dán vào SQL Editor, sau đó bấm **Run**.
-   - Kịch bản sẽ tự động bật các extensions `vector`, `uuid-ossp`, `pgcrypto`.
-   - Tạo toàn bộ bảng dữ liệu, cấu hình chỉ mục GIN, HNSW vector.
-   - Kích hoạt chính sách Row Level Security (RLS) bảo vệ từng hàng dữ liệu.
-   - Tạo 2 Storage Buckets: `evidence-snapshots` (public read-only) và `dossier-reports` (private).
-   - Nạp sẵn bộ dữ liệu mẫu hợp chuẩn Tiêu chuẩn 08 cho máy kéo Yanmar EF494T và Kubota L5018.
-4. Lấy các thông số kết nối tại **Project Settings**:
-   - **Database Connection String:** Chọn `Transaction Pooler` (Port 6543) dạng:  
-     `postgres://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true`
-   - **API URL & Keys:** Lấy `Project URL`, `anon public key` và `service_role secret key`.
+| Key | Value Mẫu | Ghi Chú |
+| :--- | :--- | :--- |
+| `NODE_ENV` | `production` | Môi trường chạy chính thức |
+| `DATABASE_URL` | `postgres://postgres.[REF]:[PASS]@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true` | Chuỗi Transaction Pooler Supabase (Port 6543) |
+| `SUPABASE_URL` | `https://[YOUR-PROJECT-REF].supabase.co` | Lấy tại Project Settings Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | `eyJhbGciOiJIUzI1NiIsIn...` | Khóa bí mật service_role tại Supabase |
+| `SEPAY_WEBHOOK_SECRET` | `SePay_Secret_2026_Secure` | Khóa bí mật tự đặt (để cấu hình trên SePAY) |
+| `JWT_SECRET` | `NexusVal_Secret_Master_Key_2026` | Khóa ký số token tải file PDF 15 phút |
+| `CORS_ORIGIN` | `https://sogia.vn,https://valdex.vn,https://*.vercel.app,http://localhost:3000` | Danh sách domain được phép gọi API |
 
----
-
-### BƯỚC 2: CẤU HÌNH RENDER.COM (BACKEND API & WORKER)
-1. Đăng nhập vào [https://render.com](https://render.com).
-2. Chọn **New +** ➔ **Blueprint**.
-3. Kết nối với kho GitHub `https://github.com/linhgotech/sogia_ecosystem_v1`.
-4. Render sẽ tự động đọc file [render.yaml](file:///c:/Users/THINKPAD/Documents/FAMILY/SOGIA_ECOSYSTEM/render.yaml) và khởi tạo:
-   - Web Service `sogia-backend-api` (Cổng 4000, Healthcheck: `/api/health`).
-   - Background Worker `sogia-crawler-worker`.
-5. Điền các biến môi trường (Environment Variables) trong giao diện Render:
-   - `DATABASE_URL`: Connection string Supabase lấy ở Bước 1.
-   - `SUPABASE_URL`: URL project Supabase.
-   - `SUPABASE_SERVICE_ROLE_KEY`: Khóa secret service_role Supabase.
-   - `SEPAY_WEBHOOK_SECRET`: Khóa bí mật cấu hình trên SePAY (ví dụ: `SePay_Secret_2026`).
-   - `CORS_ORIGIN`: Điền domain frontend Vercel (ví dụ: `https://sogia-ecosystem-v1.vercel.app,https://sogia.vn`).
-6. Bấm **Apply**. Sau khi build xong, bạn sẽ nhận được đường dẫn API Backend (ví dụ: `https://sogia-backend-api.onrender.com`).
+7. Bấm **Create Web Service**.  
+   Render sẽ tự động kéo code, build và cấp cho bạn một domain HTTPS miễn phí có dạng:  
+   👉 `https://sogia-backend-api.onrender.com`
 
 ---
 
-### BƯỚC 3: CẤU HÌNH VERCEL.COM (FRONTEND NEXT.JS 15)
-1. Đăng nhập vào [https://vercel.com](https://vercel.com).
-2. Bấm **Add New...** ➔ **Project**.
-3. Import kho lưu trữ `https://github.com/linhgotech/sogia_ecosystem_v1`.
-4. Trong phần thiết lập Project:
-   - **Framework Preset:** `Next.js`.
-   - **Root Directory:** Chọn `apps/web` (hoặc để trống nếu dùng `vercel.json` ở thư mục gốc).
-5. Thêm các Biến Môi Trường (Environment Variables):
-   - `NEXT_PUBLIC_API_URL`: URL Render Backend (ví dụ: `https://sogia-backend-api.onrender.com`).
-   - `INTERNAL_API_URL`: URL Render Backend (ví dụ: `https://sogia-backend-api.onrender.com`).
-6. Bấm **Deploy**. Vercel sẽ tự động tối ưu hóa Server Components, Edge CDN và kích hoạt HTTPS bảo mật với các headers nghiêm ngặt.
+## 3. BÍ QUYẾT GIỮ SERVER RENDER FREE HOẠT ĐỘNG 24/7 (CHỐNG SPIN-DOWN)
+
+> [!NOTE]
+> Gói Render Free sẽ tự động "ngủ" (spin-down) sau 15 phút nếu không có lượt truy cập, khiến lượt khách đầu tiên phải đợi khoảng 30s để thức dậy (Cold Start).
+
+**Cách duy trì máy chủ thức 24/7 hoàn toàn miễn phí:**
+1. Đăng ký tài khoản miễn phí tại [https://cron-job.org](https://cron-job.org) hoặc [https://uptimerobot.com](https://uptimerobot.com).
+2. Tạo một tác vụ ping (Monitor) dạng `HTTP GET`:
+   - URL: `https://sogia-backend-api.onrender.com/api/health`
+   - Chu kỳ: **Mỗi 10 phút / 1 lần**.
+3. Render sẽ liên tục nhận request kiểm tra sức khỏe và duy trì trạng thái hoạt động 24/7 mà không tốn một đồng chi phí nào!
 
 ---
 
-### BƯỚC 4: KẾT NỐI CỔNG THANH TOÁN VIETQR (SEPAY)
-1. Đăng nhập tài khoản [https://sepay.vn](https://sepay.vn).
-2. Tạo Webhook mới và điền:
-   - **URL Webhook:** `https://sogia-backend-api.onrender.com/api/v1/webhooks/sepay-payment`
-   - **Phương thức:** `POST`.
-   - **Khóa xác thực (API Key/Bearer):** Điền giá trị trùng với `SEPAY_WEBHOOK_SECRET` trên Render.
-3. Khi người dùng quét mã VietQR 150.000 VNĐ (với nội dung dạng `SOGIA889124`), SePAY sẽ kích hoạt Webhook trong vòng `< 2 giây`, hệ thống mở khóa tải hồ sơ kiểm toán PDF và tự động phát hành hóa đơn điện tử VAT 0%.
+## 4. TỔNG QUAN 5 GIẢI THUẬT BẢO MẬT ĐƯỢC TÍCH HỢP
+
+1. **Timing-Safe HMAC Verification:** Loại bỏ hoàn toàn tấn công kênh thời gian bằng `crypto.timingSafeEqual`.
+2. **Idempotency & Anti-Replay Filter:** Khóa chống phát lại giao dịch SePAY bằng chữ ký số SHA-256 độc bản.
+3. **Ephemeral Signed Download Gate:** Token tải hồ sơ PDF ký số HMAC-SHA256 chỉ có hiệu lực 15 phút.
+4. **Merkle Chain of Custody & WORM Storage:** Bằng chứng giá băm nối chuỗi Merkle không thể làm giả hay can thiệp Photoshop.
+5. **Supabase Row Level Security (RLS):** Phân quyền nghiêm ngặt giữa khách vãng lai và quyền Admin Backend.
 
 ---
 
-## 4. TỰ ĐỘNG CẬP NHẬT LÊN GITHUB (CI/CD WORKFLOW)
-Mọi thay đổi khi được đẩy lên nhánh `main` của repository [https://github.com/linhgotech/sogia_ecosystem_v1](https://github.com/linhgotech/sogia_ecosystem_v1) sẽ kích hoạt quy trình tự động:
-1. **GitHub Actions (`.github/workflows/deploy.yml`):**
-   - Tự động chạy Unit Test, Typecheck và Build thử nghiệm cả 2 phân hệ Backend & Frontend.
-2. **Render Auto-Deploy:**
-   - Render tự động lắng nghe commit mới trên nhánh `main`, tiến hành build lại và rolling-update không gây gián đoạn dịch vụ (Zero-Downtime Deployment).
-3. **Vercel Auto-Deploy:**
-   - Vercel tự động build và cập nhật bản xem trước (Preview) hoặc triển khai thẳng lên Production với mạng lưới toàn cầu.
+## 5. KẾT NỐI VỚI VERCEL.COM VÀ SEPAY
+
+1. **Trên Vercel:**  
+   Thêm biến môi trường:  
+   `NEXT_PUBLIC_API_URL = https://sogia-backend-api.onrender.com`  
+   `INTERNAL_API_URL = https://sogia-backend-api.onrender.com`
+2. **Trên SePAY:**  
+   Webhook URL: `https://sogia-backend-api.onrender.com/api/v1/webhooks/sepay-payment`  
+   API Key: Điền đúng giá trị `SEPAY_WEBHOOK_SECRET`.

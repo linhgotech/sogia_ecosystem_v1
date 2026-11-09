@@ -11,8 +11,10 @@
     "build": "npm run build --workspaces",
     "test": "npm run test --workspaces",
     "lint": "npm run lint --workspaces",
-    "db:migrate": "npm run db:migrate --workspace=apps/api",
-    "db:seed": "npm run db:seed --workspace=apps/api",
+    "build:api": "cd apps/api && npm install && npm run build",
+    "start:api": "cd apps/api && npm start",
+    "build:web": "cd apps/web && npm install && npm run build",
+    "start:web": "cd apps/web && npm start",
     "test:load": "k6 run load-test.js"
   },
   "keywords": [
@@ -20,7 +22,10 @@
     "price-comparison",
     "audit-ready",
     "affiliate",
-    "vietqr"
+    "vietqr",
+    "render",
+    "supabase",
+    "vercel"
   ],
   "author": "Hội đồng 10 Chuyên gia Cấp cao SOGIA",
   "license": "UNLICENSED"
