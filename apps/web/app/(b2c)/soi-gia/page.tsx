@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -16,7 +16,7 @@ import {
   Loader2
 } from 'lucide-react';
 
-export default function SoiDealPage() {
+function SoiDealContent() {
   const searchParams = useSearchParams();
   const initialUrl = searchParams.get('url') || '';
 
@@ -284,5 +284,20 @@ export default function SoiDealPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function SoiDealPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen py-20 px-4 flex flex-col items-center justify-center space-y-4">
+          <div className="w-12 h-12 border-4 border-amber-400 border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm text-slate-400 font-mono">Đang khởi tạo công cụ SoiDeal...</p>
+        </div>
+      }
+    >
+      <SoiDealContent />
+    </Suspense>
   );
 }
