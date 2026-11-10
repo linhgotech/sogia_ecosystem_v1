@@ -61,6 +61,16 @@ const nextConfig = {
       },
     ];
   },
+  // Chuyển hướng các đường dẫn cũ sang thuật ngữ mới chuẩn hóa
+  async redirects() {
+    return [
+      {
+        source: '/soi-gia',
+        destination: '/so-gia',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;

@@ -72,3 +72,101 @@ export interface SePayWebhookPayload {
   referenceCode?: string;
   accumulated?: number;
 }
+
+// -------------------------------------------------------------
+// MODULE: USER & AUTHENTICATION
+// -------------------------------------------------------------
+export type UserRole = 'USER' | 'ADMIN';
+
+export interface UserItem {
+  id: string;
+  email: string;
+  password_hash: string;
+  salt: string;
+  full_name: string;
+  phone?: string;
+  role: UserRole;
+  is_active: boolean;
+  avatar_url?: string;
+  created_at: string;
+  last_login_at?: string;
+}
+
+export interface AuthTokenPayload {
+  userId: string;
+  email: string;
+  role: UserRole;
+  full_name: string;
+  exp: number;
+}
+
+// -------------------------------------------------------------
+// MODULE: SO GIA (5 TO 7 COMPARISON DEALS)
+// -------------------------------------------------------------
+export interface SoGiaComparativeProduct {
+  id: string;
+  rank: number;
+  sourceType: 'WHOLESALE_LEVEL_1' | 'EXCLUSIVE_DISTRIBUTOR' | 'DIRECT_FACTORY' | 'OFFICIAL_MALL' | 'AUTHORIZED_DEALER' | 'MARKETPLACE_RETAIL' | 'OVERPRICED_STORE';
+  sourceTypeName: string;
+  sellerName: string;
+  sellerBadge: string;
+  productName: string;
+  price: number;
+  originalPrice: number;
+  savings: number;
+  savingsPercent: number;
+  rating: number;
+  totalSold: number;
+  isLocked: boolean;
+  lockReason?: string;
+  productUrl?: string;
+  wholesalerLocation: string;
+  contactHotline?: string;
+  verifiedWarranty: string;
+}
+
+export interface SoGiaComparisonResult {
+  searchQuery: string;
+  category: string;
+  detectedBrand: string;
+  platform: string;
+  productTitle: string;
+  currentMarketPrice: number;
+  lowestPrice90Days: number;
+  highestPrice90Days: number;
+  averagePrice90Days: number;
+  fakeSaleDetected: boolean;
+  fakeSaleRiskLevel: 'LOW' | 'MEDIUM' | 'HIGH';
+  fakeSaleReason?: string;
+  priceHistory: Array<{ date: string; price: number }>;
+  comparativeProducts: SoGiaComparativeProduct[];
+  userUnlocked: boolean;
+  totalSyncedSources: number;
+  syncedAt: string;
+}
+
+export interface SoGiaScanLog {
+  id: string;
+  user_id?: string;
+  search_query: string;
+  products_synced: number;
+  fake_sale_detected: boolean;
+  lowest_price: number;
+  highest_price: number;
+  created_at: string;
+}
+
+// -------------------------------------------------------------
+// MODULE: ADMIN DASHBOARD STATS
+// -------------------------------------------------------------
+export interface AdminDashboardStats {
+  totalUsers: number;
+  activeUsers: number;
+  totalScans: number;
+  fakeDealsDetected: number;
+  totalOrders: number;
+  completedOrdersRevenue: number;
+  totalSkus: number;
+  crawlerStatus: 'ACTIVE' | 'IDLE';
+  lastCrawlerRun: string;
+}
