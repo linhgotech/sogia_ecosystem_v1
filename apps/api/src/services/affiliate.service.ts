@@ -1,125 +1,180 @@
-export interface B2CAnalysisResult {
-  productUrl: string;
-  platform: string;
-  productTitle: string;
-  currentPrice: number;
-  originalPrice: number;
-  lowestPrice90Days: number;
-  highestPrice90Days: number;
-  averagePrice90Days: number;
-  fakeSaleDetected: boolean;
-  fakeSaleRiskLevel: 'LOW' | 'MEDIUM' | 'HIGH';
-  fakeSaleReason?: string;
-  priceHistory: Array<{ date: string; price: number }>;
-  betterDeals: Array<{
-    sellerName: string;
-    sellerType: string;
-    price: number;
-    savings: number;
-    affiliateDeeplink: string;
-  }>;
-}
+import crypto from 'crypto';
+import { AffiliateConfigItem } from '../types';
 
 export class AffiliateService {
-  /**
-   * Phân tích đường link sản phẩm B2C từ Shopee, TikTok Shop, Lazada
-   * Nhận diện giá ảo, bóc tách lịch sử giá và tạo link điều hướng Affiliate
-   */
-  async analyzeProductLink(productUrl: string): Promise<B2CAnalysisResult> {
-    const url = productUrl.toLowerCase();
-    let platform = 'Shopee';
-    let title = 'Sản phẩm tiêu dùng được khảo sát';
-    let basePrice = 450000;
+  private configs: Map<string, AffiliateConfigItem> = new Map();
 
-    if (url.includes('tiktok.com')) {
-      platform = 'TikTok Shop';
-      title = 'Tai nghe không dây chống ồn TWS ANC Pro';
-      basePrice = 520000;
-    } else if (url.includes('lazada.vn')) {
-      platform = 'Lazada';
-      title = 'Nồi chiên không dầu điện tử 6.5L Inox 304';
-      basePrice = 1250000;
-    } else if (url.includes('shopee.vn')) {
-      platform = 'Shopee';
-      title = 'Máy hút bụi mini cầm tay công suất cao 120W';
-      basePrice = 389000;
-    }
+  constructor() {
+    this.initDefaultConfigs();
+  }
 
-    // Giả lập lịch sử giá 90 ngày
-    const today = new Date();
-    const priceHistory: Array<{ date: string; price: number }> = [];
-    for (let i = 90; i >= 0; i -= 10) {
-      const d = new Date(today);
-      d.setDate(d.getDate() - i);
-      // Giả lập hiện tượng tăng giá trước đợt sale (giá ảo)
-      let p = basePrice;
-      if (i <= 20 && i > 5) {
-        p = Math.round(basePrice * 1.35); // Giá ảo tăng vọt 35%
-      } else if (i <= 5) {
-        p = Math.round(basePrice * 1.15); // Hạ xuống nhưng vẫn đắt hơn bình thường
-      }
-      priceHistory.push({
-        date: d.toISOString().split('T')[0],
-        price: p
-      });
-    }
-
-    const currentPrice = priceHistory[priceHistory.length - 1].price;
-    const lowest = Math.min(...priceHistory.map((x) => x.price));
-    const highest = Math.max(...priceHistory.map((x) => x.price));
-    const avg = Math.round(priceHistory.reduce((a, b) => a + b.price, 0) / priceHistory.length);
-
-    const isFakeSale = currentPrice > lowest * 1.1;
-
-    // Gợi ý nguồn hàng đại lý / xưởng chính ngạch rẻ hơn kèm link Affiliate
-    const betterDeals = [
+  private initDefaultConfigs() {
+    const defaults: AffiliateConfigItem[] = [
       {
-        sellerName: 'Tổng Kho Sỉ Gia Dụng & Công Nghệ Miền Nam (Kho Tổng)',
-        sellerType: 'Tổng Kho Phân Phối',
-        price: lowest,
-        savings: currentPrice - lowest,
-        affiliateDeeplink: `/api/v1/soideal/redirect?platform=${platform}&target=kho_tong&sku=${encodeURIComponent(title)}&subid=soideal_b2c`
+        id: 'aff-bds-01',
+        category_id: 'bat-dong-san',
+        category_name: 'Bất Động Sản',
+        platform_name: 'Batdongsan.com.vn & Vay Thế Chấp',
+        partner_legal_name: 'PropertyGuru Group & Đối Tác Tài Chính VPBank/Techcombank',
+        base_url_pattern: 'https://batdongsan.com.vn/du-an?aff_ref=SOGIA_{SUB_ID}&sku={SKU}',
+        tracking_param_name: 'aff_ref',
+        subid_template: 'sogia_bds_{timestamp}',
+        commission_rate_percentage: 1.5,
+        cookie_ttl_days: 60,
+        is_active: true,
+        created_at: '2026-11-01T08:00:00Z',
+        updated_at: '2026-11-10T08:00:00Z'
       },
       {
-        sellerName: 'Gian Hàng Chính Hãng Shopee Mall / Flagship',
-        sellerType: 'Mall Chính Thức',
-        price: Math.round(lowest * 1.05),
-        savings: currentPrice - Math.round(lowest * 1.05),
-        affiliateDeeplink: `/api/v1/soideal/redirect?platform=${platform}&target=mall_chinh_hang&sku=${encodeURIComponent(title)}&subid=soideal_b2c`
+        id: 'aff-car-02',
+        category_id: 'xe-o-to',
+        category_name: 'Xe Ô Tô',
+        platform_name: 'Chợ Tốt Xe & Đại Lý Chính Hãng',
+        partner_legal_name: 'Carousell Group & Mạng Lưới Showroom Ủy Quyền',
+        base_url_pattern: 'https://xe.chotot.com/mua-ban-oto?utm_source=sogia&sub_id={SUB_ID}&model={SKU}',
+        tracking_param_name: 'sub_id',
+        subid_template: 'sogia_car_{timestamp}',
+        commission_rate_percentage: 2.0,
+        cookie_ttl_days: 30,
+        is_active: true,
+        created_at: '2026-11-01T08:00:00Z',
+        updated_at: '2026-11-10T08:00:00Z'
+      },
+      {
+        id: 'aff-moto-03',
+        category_id: 'xe-may',
+        category_name: 'Xe Máy',
+        platform_name: 'Hệ Thống HEAD Honda & Yamaha Town',
+        partner_legal_name: 'Mạng Lưới Đại Lý Xe Máy Toàn Quốc',
+        base_url_pattern: 'https://sogia.vn/redirect?category=xe-may&target=dealer&sku={SKU}&sub_id={SUB_ID}',
+        tracking_param_name: 'sub_id',
+        subid_template: 'sogia_moto_{timestamp}',
+        commission_rate_percentage: 2.5,
+        cookie_ttl_days: 30,
+        is_active: true,
+        created_at: '2026-11-01T08:00:00Z',
+        updated_at: '2026-11-10T08:00:00Z'
+      },
+      {
+        id: 'aff-machinery-04',
+        category_id: 'may-moc-thiet-bi',
+        category_name: 'Máy Móc & Cơ Giới',
+        platform_name: 'Tổng Kho Cơ Giới & Nông Nghiệp VN',
+        partner_legal_name: 'Công Ty Cổ Phần Nông Nghiệp Đại Nam & Kubota VN',
+        base_url_pattern: 'https://sogia.vn/redirect?category=may-moc&target=tong_kho&sku={SKU}&sub_id={SUB_ID}',
+        tracking_param_name: 'sub_id',
+        subid_template: 'sogia_machinery_{timestamp}',
+        commission_rate_percentage: 1.2,
+        cookie_ttl_days: 90,
+        is_active: true,
+        created_at: '2026-11-01T08:00:00Z',
+        updated_at: '2026-11-10T08:00:00Z'
+      },
+      {
+        id: 'aff-tech-05',
+        category_id: 'dien-tu-cong-nghe',
+        category_name: 'Điện Tử & Thiết Bị Số',
+        platform_name: 'Shopee Mall Flagship Store',
+        partner_legal_name: 'SEA Group & Nhãn Hàng Công Nghệ Ủy Quyền',
+        base_url_pattern: 'https://shope.ee/affiliate_redirect?sku={SKU}&sub_id={SUB_ID}&aff_track_id=SOGIA_{SUB_ID}',
+        tracking_param_name: 'sub_id',
+        subid_template: 'sogia_tech_{timestamp}',
+        commission_rate_percentage: 3.5,
+        cookie_ttl_days: 30,
+        is_active: true,
+        created_at: '2026-11-01T08:00:00Z',
+        updated_at: '2026-11-10T08:00:00Z'
+      },
+      {
+        id: 'aff-consumer-06',
+        category_id: 'hang-tieu-dung',
+        category_name: 'Hàng Tiêu Dùng & Gia Dụng',
+        platform_name: 'Tổng Kho Sỉ Miền Nam & Bắc Bộ',
+        partner_legal_name: 'Liên Minh Các Tổng Kho Sỉ Cấp 1 Toàn Quốc',
+        base_url_pattern: 'https://sogia.vn/redirect?category=tieu-dung&target=kho_si&sku={SKU}&sub_id={SUB_ID}',
+        tracking_param_name: 'sub_id',
+        subid_template: 'sogia_consumer_{timestamp}',
+        commission_rate_percentage: 5.0,
+        cookie_ttl_days: 30,
+        is_active: true,
+        created_at: '2026-11-01T08:00:00Z',
+        updated_at: '2026-11-10T08:00:00Z'
       }
     ];
 
-    return {
-      productUrl,
-      platform,
-      productTitle: title,
-      currentPrice,
-      originalPrice: highest,
-      lowestPrice90Days: lowest,
-      highestPrice90Days: highest,
-      averagePrice90Days: avg,
-      fakeSaleDetected: isFakeSale,
-      fakeSaleRiskLevel: isFakeSale ? 'HIGH' : 'LOW',
-      fakeSaleReason: isFakeSale
-        ? `Giá hiện tại (${currentPrice.toLocaleString('vi-VN')} đ) cao hơn 25% so với mức đáy 90 ngày. Gian hàng có dấu hiệu nâng giá trước khi chạy chương trình khuyến mãi ảo.`
-        : 'Giá sản phẩm tương đối bình ổn so với chu kỳ 90 ngày.',
-      priceHistory,
-      betterDeals
+    for (const c of defaults) {
+      this.configs.set(c.id, c);
+    }
+  }
+
+  getAllConfigs(): AffiliateConfigItem[] {
+    return Array.from(this.configs.values());
+  }
+
+  getConfigById(id: string): AffiliateConfigItem | null {
+    return this.configs.get(id) || null;
+  }
+
+  getConfigByCategory(categoryId: string): AffiliateConfigItem | null {
+    for (const c of this.configs.values()) {
+      if (c.category_id === categoryId && c.is_active) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+  createConfig(data: Omit<AffiliateConfigItem, 'id' | 'created_at' | 'updated_at'>): AffiliateConfigItem {
+    const id = `aff-${Date.now()}`;
+    const newConfig: AffiliateConfigItem = {
+      id,
+      ...data,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
     };
+    this.configs.set(id, newConfig);
+    return newConfig;
+  }
+
+  updateConfig(id: string, patch: Partial<AffiliateConfigItem>): AffiliateConfigItem {
+    const existing = this.getConfigById(id);
+    if (!existing) {
+      throw new Error(`Cấu hình Affiliate với ID ${id} không tồn tại.`);
+    }
+
+    const updated = {
+      ...existing,
+      ...patch,
+      updated_at: new Date().toISOString()
+    };
+    this.configs.set(id, updated);
+    return updated;
+  }
+
+  deleteConfig(id: string): boolean {
+    return this.configs.delete(id);
   }
 
   /**
-   * Tạo đường link Affiliate chính ngạch có gắn UTM, Cookie tracking 30 ngày
+   * Sinh liên kết Affiliate động theo mẫu cấu hình quản trị
    */
-  generateAffiliateDeeplink(params: {
-    platform: string;
-    target: string;
+  buildAffiliateUrl(params: {
+    categoryId: string;
     sku: string;
-    subid: string;
+    subId?: string;
   }): string {
+    const config = this.getConfigByCategory(params.categoryId);
     const timestamp = Date.now();
-    // Giả lập redirect sang trang affiliate mạng Shopee/Lazada/TikTok
-    return `https://shope.ee/affiliate_redirect?origin=${params.platform}&sku=${encodeURIComponent(params.sku)}&sub_id=${params.subid}&aff_track_id=SOGIA_${timestamp}`;
+    const effectiveSubId = params.subId || `sogia_${params.categoryId}_${timestamp}`;
+
+    if (!config || !config.is_active) {
+      return `/api/v1/so-gia/redirect?category=${params.categoryId}&sku=${encodeURIComponent(params.sku)}&subid=${effectiveSubId}`;
+    }
+
+    return config.base_url_pattern
+      .replace('{SKU}', encodeURIComponent(params.sku))
+      .replace('{SUB_ID}', encodeURIComponent(effectiveSubId))
+      .replace('{TIMESTAMP}', String(timestamp));
   }
 }
 

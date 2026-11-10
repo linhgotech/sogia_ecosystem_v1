@@ -1,4 +1,6 @@
 import { storeService } from './store.service';
+import { affiliateService } from './affiliate.service';
+import { savedSourceService } from './saved-source.service';
 import { AdminDashboardStats, UserItem, ValuationOrderItem, SoGiaScanLog } from '../types';
 
 export class AdminService {
@@ -23,6 +25,8 @@ export class AdminService {
       totalOrders: orders.length,
       completedOrdersRevenue: revenue,
       totalSkus: skus.length,
+      totalAffiliateConfigs: affiliateService.getAllConfigs().length,
+      totalSavedSources: savedSourceService.getAllSavedSourcesCount(),
       crawlerStatus: 'ACTIVE',
       lastCrawlerRun: new Date().toISOString()
     };

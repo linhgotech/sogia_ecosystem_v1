@@ -6,6 +6,10 @@ import { soGiaController } from './controllers/so-gia.controller';
 import { authController } from './controllers/auth.controller';
 import { adminController } from './controllers/admin.controller';
 import { assistantController } from './controllers/assistant.controller';
+import { otpController } from './controllers/otp.controller';
+import { affiliateController } from './controllers/affiliate.controller';
+import { savedSourceController } from './controllers/saved-source.controller';
+import { storeService } from './services/store.service';
 
 export function createApp(): Application {
   const app = express();
@@ -93,6 +97,39 @@ export function createApp(): Application {
   // MODULE 6: AI ASSISTANT (Trợ lý So Giá & Tiêu Chuẩn 08)
   // -------------------------------------------------------------
   app.post('/api/v1/assistant/chat', (req, res) => assistantController.chat(req, res));
+
+  // -------------------------------------------------------------
+  // MODULE 7: DANH MỤC LĨNH VỰC NGÀNH NGHỀ (Bất động sản, Ô tô, Xe máy,...)
+  // -------------------------------------------------------------
+  app.get('/api/v1/categories', (req: Request, res: Response) => {
+    res.status(200).json({
+      status: 'success',
+      data: {
+        categories: storeService.getCategories()
+      }
+    });
+  });
+
+  // -------------------------------------------------------------
+  // MODULE 8: GMAIL / EMAIL OTP AUTHENTICATION
+  // -------------------------------------------------------------
+  app.post('/api/v1/otp/request', (req, res) => otpController.requestOtp(req, res));
+  app.post('/api/v1/otp/verify', (req, res) => otpController.verifyOtp(req, res));
+
+  // -------------------------------------------------------------
+  // MODULE 9: NGUỒN ĐÃ LƯU & GIÁM SÁT GIÁ (User Saved Sources)
+  // -------------------------------------------------------------
+  app.post('/api/v1/user/saved-sources', (req, res) => savedSourceController.saveSource(req, res));
+  app.get('/api/v1/user/saved-sources', (req, res) => savedSourceController.getMySavedSources(req, res));
+  app.delete('/api/v1/user/saved-sources/:id', (req, res) => savedSourceController.deleteSavedSource(req, res));
+
+  // -------------------------------------------------------------
+  // MODULE 10: CẤU HÌNH MẠNG LƯỚI AFFILIATE & ĐỐI TÁC (Admin)
+  // -------------------------------------------------------------
+  app.get('/api/v1/admin/affiliate-configs', (req, res) => affiliateController.getAllConfigs(req, res));
+  app.post('/api/v1/admin/affiliate-configs', (req, res) => affiliateController.createConfig(req, res));
+  app.put('/api/v1/admin/affiliate-configs/:id', (req, res) => affiliateController.updateConfig(req, res));
+  app.delete('/api/v1/admin/affiliate-configs/:id', (req, res) => affiliateController.deleteConfig(req, res));
 
   return app;
 }

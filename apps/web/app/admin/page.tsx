@@ -19,13 +19,19 @@ import {
   ArrowRight,
   Settings,
   Activity,
-  Layers
+  Layers,
+  Plus,
+  Trash2,
+  ExternalLink,
+  Percent,
+  Clock,
+  Check
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
-  const { user, isAdmin, isAuthenticated, loginWithDemo } = useAuth();
+  const { user, isAdmin, isAuthenticated, loginWithDemo, token } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<'users' | 'scans' | 'orders' | 'config'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'scans' | 'orders' | 'affiliate' | 'config'>('users');
   const [stats, setStats] = useState<any>({
     totalUsers: 142,
     activeUsers: 138,
@@ -34,6 +40,8 @@ export default function AdminDashboardPage() {
     totalOrders: 64,
     completedOrdersRevenue: 9600000,
     totalSkus: 28,
+    totalAffiliateConfigs: 6,
+    totalSavedSources: 18,
     crawlerStatus: 'ACTIVE',
     lastCrawlerRun: new Date().toISOString()
   });
@@ -145,6 +153,197 @@ export default function AdminDashboardPage() {
       created_at: '2026-11-09 16:40'
     }
   ]);
+
+  const [affiliateConfigs, setAffiliateConfigs] = useState<any[]>([
+    {
+      id: 'aff-bds-01',
+      category_id: 'bat-dong-san',
+      category_name: 'Bất Động Sản',
+      platform_name: 'Batdongsan.com.vn & Vay Thế Chấp',
+      partner_legal_name: 'PropertyGuru Group & Đối Tác Tài Chính VPBank/Techcombank',
+      base_url_pattern: 'https://batdongsan.com.vn/du-an?aff_ref=SOGIA_{SUB_ID}&sku={SKU}',
+      tracking_param_name: 'aff_ref',
+      subid_template: 'sogia_bds_{timestamp}',
+      commission_rate_percentage: 1.5,
+      cookie_ttl_days: 60,
+      is_active: true
+    },
+    {
+      id: 'aff-car-02',
+      category_id: 'xe-o-to',
+      category_name: 'Xe Ô Tô',
+      platform_name: 'Chợ Tốt Xe & Đại Lý Chính Hãng',
+      partner_legal_name: 'Carousell Group & Mạng Lưới Showroom Ủy Quyền',
+      base_url_pattern: 'https://xe.chotot.com/mua-ban-oto?utm_source=sogia&sub_id={SUB_ID}&model={SKU}',
+      tracking_param_name: 'sub_id',
+      subid_template: 'sogia_car_{timestamp}',
+      commission_rate_percentage: 2.0,
+      cookie_ttl_days: 30,
+      is_active: true
+    },
+    {
+      id: 'aff-moto-03',
+      category_id: 'xe-may',
+      category_name: 'Xe Máy',
+      platform_name: 'Hệ Thống HEAD Honda & Yamaha Town',
+      partner_legal_name: 'Mạng Lưới Đại Lý Xe Máy Toàn Quốc',
+      base_url_pattern: 'https://sogia.vn/redirect?category=xe-may&target=dealer&sku={SKU}&sub_id={SUB_ID}',
+      tracking_param_name: 'sub_id',
+      subid_template: 'sogia_moto_{timestamp}',
+      commission_rate_percentage: 2.5,
+      cookie_ttl_days: 30,
+      is_active: true
+    },
+    {
+      id: 'aff-machinery-04',
+      category_id: 'may-moc-thiet-bi',
+      category_name: 'Máy Móc Cơ Giới',
+      platform_name: 'Tổng Kho Nông Cơ & Máy Công Trình',
+      partner_legal_name: 'Liên Minh Đại Lý Máy Nông Nghiệp & Xây Dựng VN',
+      base_url_pattern: 'https://tongkhonongco.vn/san-pham/{SKU}?ref=SOGIA_{SUB_ID}',
+      tracking_param_name: 'ref',
+      subid_template: 'sogia_machinery_{timestamp}',
+      commission_rate_percentage: 3.0,
+      cookie_ttl_days: 45,
+      is_active: true
+    },
+    {
+      id: 'aff-tech-05',
+      category_id: 'dien-tu-cong-nghe',
+      category_name: 'Điện Tử & Thiết Bị Số',
+      platform_name: 'CellphoneS, FPT Shop & Shopee Mall',
+      partner_legal_name: 'AccessTrade & E-Commerce Authorized Stores',
+      base_url_pattern: 'https://cellphones.com.vn/catalogsearch/result?q={SKU}&aff_sid={SUB_ID}',
+      tracking_param_name: 'aff_sid',
+      subid_template: 'sogia_tech_{timestamp}',
+      commission_rate_percentage: 4.5,
+      cookie_ttl_days: 30,
+      is_active: true
+    },
+    {
+      id: 'aff-consumer-06',
+      category_id: 'hang-tieu-dung',
+      category_name: 'Hàng Tiêu Dùng & Đời Sống',
+      platform_name: 'Shopee, TikTok Shop & Lazada',
+      partner_legal_name: 'Shopee Vietnam, TikTok Shop & Lazada Affiliate Program',
+      base_url_pattern: 'https://shopee.vn/search?keyword={SKU}&utm_campaign=sogia&utm_sub_id={SUB_ID}',
+      tracking_param_name: 'utm_sub_id',
+      subid_template: 'sogia_fmcg_{timestamp}',
+      commission_rate_percentage: 6.0,
+      cookie_ttl_days: 30,
+      is_active: true
+    }
+  ]);
+
+  const [testSku, setTestSku] = useState('VINHOMES-GP-68M2');
+  const [selectedAffCategory, setSelectedAffCategory] = useState('bat-dong-san');
+  const [generatedTestUrl, setGeneratedTestUrl] = useState('');
+
+  const [newAffConfig, setNewAffConfig] = useState({
+    category_id: 'bat-dong-san',
+    category_name: 'Bất Động Sản',
+    platform_name: '',
+    partner_legal_name: '',
+    base_url_pattern: '',
+    tracking_param_name: 'sub_id',
+    subid_template: 'sogia_{timestamp}',
+    commission_rate_percentage: 2.0,
+    cookie_ttl_days: 30
+  });
+  const [showAddModal, setShowAddModal] = useState(false);
+
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://sogia-ecosystem-api.onrender.com';
+
+  useEffect(() => {
+    // Tải cấu hình từ API nếu có backend
+    const fetchConfigs = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/admin/affiliate-configs`);
+        const json = await res.json();
+        if (res.ok && json.status === 'success' && json.data.configs?.length > 0) {
+          setAffiliateConfigs(json.data.configs);
+        }
+      } catch {
+        // Fallback demo state
+      }
+    };
+    fetchConfigs();
+  }, [API_BASE]);
+
+  const handleTestGenerateUrl = () => {
+    const config = affiliateConfigs.find((c) => c.category_id === selectedAffCategory);
+    if (!config) {
+      setGeneratedTestUrl('Chưa có cấu hình cho danh mục này.');
+      return;
+    }
+    const timestamp = Date.now();
+    const subId = `sogia_${config.category_id}_${timestamp}`;
+    const url = config.base_url_pattern
+      .replace('{SKU}', encodeURIComponent(testSku.trim() || 'SAMPLE-SKU'))
+      .replace('{SUB_ID}', encodeURIComponent(subId))
+      .replace('{TIMESTAMP}', String(timestamp));
+    setGeneratedTestUrl(url);
+  };
+
+  const handleCreateAffiliateConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const id = `aff-${Date.now()}`;
+    const item = { ...newAffConfig, id, is_active: true };
+
+    if (token) {
+      try {
+        await fetch(`${API_BASE}/api/v1/admin/affiliate-configs`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(item)
+        });
+      } catch {
+        // fallback
+      }
+    }
+
+    setAffiliateConfigs((prev) => [item, ...prev]);
+    setShowAddModal(false);
+    alert('Đã thêm cấu hình Affiliate mới thành công!');
+  };
+
+  const handleToggleAffiliateActive = async (id: string) => {
+    setAffiliateConfigs((prev) =>
+      prev.map((c) => {
+        if (c.id === id) {
+          const nextActive = !c.is_active;
+          if (token) {
+            fetch(`${API_BASE}/api/v1/admin/affiliate-configs/${id}`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({ is_active: nextActive })
+            }).catch(() => {});
+          }
+          return { ...c, is_active: nextActive };
+        }
+        return c;
+      })
+    );
+  };
+
+  const handleDeleteAffiliateConfig = async (id: string) => {
+    if (!confirm('Bạn có chắc muốn xóa cấu hình Affiliate này?')) return;
+    if (token) {
+      try {
+        await fetch(`${API_BASE}/api/v1/admin/affiliate-configs/${id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      } catch {}
+    }
+    setAffiliateConfigs((prev) => prev.filter((c) => c.id !== id));
+  };
 
   const toggleUser = (userId: string) => {
     setUsersList((prev) =>
@@ -295,6 +494,7 @@ export default function AdminDashboardPage() {
           { key: 'users', label: 'Quản Lý Người Dùng', icon: Users },
           { key: 'scans', label: 'Nhật Ký Quét So Giá (5-7 Sản Phẩm)', icon: Search },
           { key: 'orders', label: 'Giao Dịch SePAY & Chứng Lý', icon: FileCheck2 },
+          { key: 'affiliate', label: 'Cấu Hình Mạng Lưới Affiliate Đa Ngành', icon: Layers },
           { key: 'config', label: 'Cấu Hình Hệ Thống', icon: Settings }
         ].map((tab) => {
           const Icon = tab.icon;
@@ -493,6 +693,305 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* TAB: AFFILIATE NETWORK CONFIGURATION */}
+        {activeTab === 'affiliate' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#d1d9e6]/60">
+              <div>
+                <h3 className="text-base font-black text-slate-800">
+                  Cấu Hình Mạng Lưới Tiếp Thị Liên Kết (Affiliate) Đa Ngành
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Quản lý URL mẫu, hoa hồng đối tác, cookie TTL và mã tracking chuyển đổi cho từng phân nhóm danh mục.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowAddModal(true)}
+                className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_7px_rgba(245,158,11,0.4),-3px_-3px_7px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Thêm Cấu Hình Mới</span>
+              </button>
+            </div>
+
+            {/* INTERACTIVE TESTER WELL */}
+            <div className="p-4 rounded-2xl bg-[#eef2f7] shadow-[inset_3px_3px_6px_#d1d9e6,inset_-3px_-3px_6px_#ffffff] space-y-3">
+              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                🧪 Kiểm Tra Sinh Link Affiliate &amp; Tham Số Tracking Thử Nghiệm
+              </span>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <select
+                  value={selectedAffCategory}
+                  onChange={(e) => setSelectedAffCategory(e.target.value)}
+                  className="px-3 py-2 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] text-xs font-bold text-slate-700 focus:outline-none"
+                >
+                  <option value="bat-dong-san">Bất Động Sản</option>
+                  <option value="xe-o-to">Xe Ô Tô</option>
+                  <option value="xe-may">Xe Máy</option>
+                  <option value="may-moc-thiet-bi">Máy Móc Cơ Giới</option>
+                  <option value="dien-tu-cong-nghe">Điện Tử &amp; Công Nghệ</option>
+                  <option value="hang-tieu-dung">Hàng Tiêu Dùng</option>
+                </select>
+
+                <input
+                  type="text"
+                  placeholder="Nhập mã SKU hoặc từ khóa (ví dụ: VINHOMES-GP-68M2)"
+                  value={testSku}
+                  onChange={(e) => setTestSku(e.target.value)}
+                  className="flex-1 px-4 py-2 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] text-xs font-mono text-slate-800 focus:outline-none"
+                />
+
+                <button
+                  type="button"
+                  onClick={handleTestGenerateUrl}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-teal-500 to-emerald-600 shadow-[2px_2px_5px_#d1d9e6] active:shadow-[inset_1px_1px_3px_rgba(0,0,0,0.2)] shrink-0"
+                >
+                  Sinh Link Test
+                </button>
+              </div>
+
+              {generatedTestUrl && (
+                <div className="p-3 rounded-xl bg-white/80 border border-slate-200 text-xs flex items-center justify-between gap-3">
+                  <span className="font-mono text-slate-700 text-[11px] truncate flex-1 select-all">
+                    {generatedTestUrl}
+                  </span>
+                  <a
+                    href={generatedTestUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-amber-600 font-bold hover:underline flex items-center gap-1 shrink-0 text-xs"
+                  >
+                    <span>Mở Link</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
+            </div>
+
+            {/* AFFILIATE CONFIGS TABLE */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#d1d9e6]/70 text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+                    <th className="py-3 px-3">Danh Mục</th>
+                    <th className="py-3 px-3">Nền Tảng / Đối Tác</th>
+                    <th className="py-3 px-3">Mẫu URL Affiliate</th>
+                    <th className="py-3 px-3">Hoa Hồng</th>
+                    <th className="py-3 px-3">Cookie TTL</th>
+                    <th className="py-3 px-3">Trạng Thái</th>
+                    <th className="py-3 px-3 text-right">Thao Tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#d1d9e6]/40">
+                  {affiliateConfigs.map((cfg) => (
+                    <tr key={cfg.id} className="hover:bg-white/30 transition-colors">
+                      <td className="py-3.5 px-3">
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 border border-amber-300">
+                          {cfg.category_name || cfg.category_id}
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-3">
+                        <div className="font-bold text-slate-800">{cfg.platform_name}</div>
+                        <div className="text-[10px] text-slate-400">{cfg.partner_legal_name}</div>
+                      </td>
+
+                      <td className="py-3.5 px-3">
+                        <span className="font-mono text-[11px] text-slate-600 max-w-[280px] block truncate">
+                          {cfg.base_url_pattern}
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-3">
+                        <span className="font-black text-amber-600 font-mono text-xs">
+                          {cfg.commission_rate_percentage}%
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-3 font-mono text-slate-600">
+                        {cfg.cookie_ttl_days} ngày
+                      </td>
+
+                      <td className="py-3.5 px-3">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleAffiliateActive(cfg.id)}
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            cfg.is_active
+                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                              : 'bg-slate-200 text-slate-500'
+                          }`}
+                        >
+                          {cfg.is_active ? 'HOẠT ĐỘNG' : 'TẠM TẮT'}
+                        </button>
+                      </td>
+
+                      <td className="py-3.5 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAffiliateConfig(cfg.id)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 bg-[#eef2f7] shadow-[2px_2px_4px_#d1d9e6,-2px_-2px_4px_#ffffff] active:shadow-[inset_1px_1px_2px_#d1d9e6]"
+                          title="Xóa cấu hình"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* MODAL THÊM CẤU HÌNH AFFILIATE MỚI */}
+            {showAddModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
+                <div className="w-full max-w-lg p-6 bg-[#eef2f7] rounded-3xl shadow-[12px_12px_28px_#d1d9e6,-12px_-12px_28px_#ffffff] border border-white/60 space-y-4">
+                  <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+                    <h4 className="text-base font-black text-slate-800">
+                      Thêm Mạng Lưới Affiliate Đối Tác
+                    </h4>
+                    <button
+                      onClick={() => setShowAddModal(false)}
+                      className="text-slate-400 hover:text-slate-700 font-bold"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleCreateAffiliateConfig} className="space-y-3 text-xs">
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">Nhóm Ngành Nghề</label>
+                      <select
+                        value={newAffConfig.category_id}
+                        onChange={(e) => {
+                          const catId = e.target.value;
+                          const names: Record<string, string> = {
+                            'bat-dong-san': 'Bất Động Sản',
+                            'xe-o-to': 'Xe Ô Tô',
+                            'xe-may': 'Xe Máy',
+                            'may-moc-thiet-bi': 'Máy Móc Cơ Giới',
+                            'dien-tu-cong-nghe': 'Điện Tử & Thiết Bị Số',
+                            'hang-tieu-dung': 'Hàng Tiêu Dùng'
+                          };
+                          setNewAffConfig({
+                            ...newAffConfig,
+                            category_id: catId,
+                            category_name: names[catId] || catId
+                          });
+                        }}
+                        className="w-full p-2.5 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] focus:outline-none font-semibold text-slate-800"
+                      >
+                        <option value="bat-dong-san">Bất Động Sản</option>
+                        <option value="xe-o-to">Xe Ô Tô</option>
+                        <option value="xe-may">Xe Máy</option>
+                        <option value="may-moc-thiet-bi">Máy Móc Cơ Giới</option>
+                        <option value="dien-tu-cong-nghe">Điện Tử &amp; Thiết Bị Số</option>
+                        <option value="hang-tieu-dung">Hàng Tiêu Dùng</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">Tên Nền Tảng Đối Tác</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Ví dụ: Anycar Việt Nam, VinFast Official"
+                        value={newAffConfig.platform_name}
+                        onChange={(e) =>
+                          setNewAffConfig({ ...newAffConfig, platform_name: e.target.value })
+                        }
+                        className="w-full p-2.5 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] focus:outline-none font-medium text-slate-800"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">Pháp Nhân Đối Tác</label>
+                      <input
+                        type="text"
+                        placeholder="Ví dụ: Công ty Cổ phần Anycar Việt Nam"
+                        value={newAffConfig.partner_legal_name}
+                        onChange={(e) =>
+                          setNewAffConfig({ ...newAffConfig, partner_legal_name: e.target.value })
+                        }
+                        className="w-full p-2.5 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] focus:outline-none font-medium text-slate-800"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1">
+                        Mẫu URL Deeplink Affiliate (Chứa &#123;SKU&#125; và &#123;SUB_ID&#125;)
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="https://partner.vn/item/{SKU}?ref=SOGIA_{SUB_ID}"
+                        value={newAffConfig.base_url_pattern}
+                        onChange={(e) =>
+                          setNewAffConfig({ ...newAffConfig, base_url_pattern: e.target.value })
+                        }
+                        className="w-full p-2.5 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] focus:outline-none font-mono text-xs text-slate-800"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-bold text-slate-700 mb-1">Hoa Hồng (%)</label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          required
+                          value={newAffConfig.commission_rate_percentage}
+                          onChange={(e) =>
+                            setNewAffConfig({
+                              ...newAffConfig,
+                              commission_rate_percentage: Number(e.target.value)
+                            })
+                          }
+                          className="w-full p-2.5 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] focus:outline-none font-bold text-amber-600"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-bold text-slate-700 mb-1">Cookie TTL (Ngày)</label>
+                        <input
+                          type="number"
+                          required
+                          value={newAffConfig.cookie_ttl_days}
+                          onChange={(e) =>
+                            setNewAffConfig({
+                              ...newAffConfig,
+                              cookie_ttl_days: Number(e.target.value)
+                            })
+                          }
+                          className="w-full p-2.5 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] focus:outline-none font-bold text-slate-800"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
+                      <button
+                        type="button"
+                        onClick={() => setShowAddModal(false)}
+                        className="px-4 py-2 rounded-xl text-slate-600 font-bold bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff]"
+                      >
+                        Hủy
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-5 py-2 rounded-xl text-white font-bold bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_7px_rgba(245,158,11,0.4)]"
+                      >
+                        Lưu Cấu Hình
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

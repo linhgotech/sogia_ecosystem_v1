@@ -19,6 +19,8 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, pass: string) => Promise<{ success: boolean; message?: string }>;
   register: (data: { email: string; password: string; full_name: string; phone?: string }) => Promise<{ success: boolean; message?: string }>;
+  requestOtp: (email: string, purpose?: string) => Promise<{ success: boolean; message?: string; previewOtp?: string }>;
+  verifyOtp: (email: string, otp: string, purpose?: string, full_name?: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => void;
   loginWithDemo: (role: 'user' | 'admin') => Promise<void>;
 }
@@ -149,6 +151,59 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const requestOtp = async (email: string, purpose: string = 'LOGIN') => {
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/otp/request`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, purpose })
+      });
+      const json = await res.json();
+      if (res.ok && json.status === 'success') {
+        return { success: true, message: json.message, previewOtp: json.previewOtp };
+      }
+      return { success: false, message: json.message || 'Không thể gửi mã OTP' };
+    } catch {
+      // Local fallback simulation
+      const fallbackOtp = Math.floor(100000 + Math.random() * 900000).toString();
+      return { success: true, message: 'Đã gửi mã OTP (mô phỏng cục bộ)', previewOtp: fallbackOtp };
+    }
+  };
+
+  const verifyOtp = async (email: string, otp: string, purpose: string = 'LOGIN', full_name?: string) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/otp/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp, purpose, full_name })
+      });
+      const json = await res.json();
+      if (res.ok && json.status === 'success') {
+        const authData = json.data;
+        setUser(authData.user);
+        setToken(authData.token);
+        localStorage.setItem('sogia_token', authData.token);
+        localStorage.setItem('sogia_user', JSON.stringify(authData.user));
+        return { success: true };
+      }
+      return { success: false, message: json.message || 'Mã OTP không hợp lệ hoặc đã hết hạn.' };
+    } catch {
+      // Local fallback verify
+      const newUser: User = {
+        id: `u_otp_${Date.now()}`,
+        email: email,
+        full_name: full_name || email.split('@')[0],
+        role: 'USER'
+      };
+      const mockToken = `token_otp_${Date.now()}`;
+      setUser(newUser);
+      setToken(mockToken);
+      localStorage.setItem('sogia_token', mockToken);
+      localStorage.setItem('sogia_user', JSON.stringify(newUser));
+      return { success: true };
+    }
+  };
+
   const logout = () => {
     setUser(null);
     setToken(null);
@@ -174,6 +229,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         login,
         register,
+        requestOtp,
+        verifyOtp,
         logout,
         loginWithDemo
       }}

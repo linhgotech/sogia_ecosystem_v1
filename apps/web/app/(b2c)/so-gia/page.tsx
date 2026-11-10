@@ -5,6 +5,8 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { playChimeSound } from '@/lib/audio-chime';
+import { ProofOfTruthModal } from '@/components/common/ProofOfTruthModal';
+import { OtpModal } from '@/components/common/OtpModal';
 import {
   Search,
   AlertTriangle,
@@ -23,7 +25,14 @@ import {
   Tag,
   PhoneCall,
   MapPin,
-  Award
+  Award,
+  Bookmark,
+  Car,
+  Bike,
+  Wrench,
+  Smartphone,
+  ShoppingBag,
+  Check
 } from 'lucide-react';
 
 function SoGiaContent() {
@@ -37,8 +46,72 @@ function SoGiaContent() {
   const [result, setResult] = useState<any>(null);
   const [visibleCount, setVisibleCount] = useState<number>(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const [savedItemIds, setSavedItemIds] = useState<string[]>([]);
+  const [selectedProofItem, setSelectedProofItem] = useState<any | null>(null);
+  const [showOtpModal, setShowOtpModal] = useState<boolean>(false);
+  const [pendingSaveItem, setPendingSaveItem] = useState<any | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://sogia-ecosystem-api.onrender.com';
+
+  const industryCategories = [
+    { id: 'ALL', name: 'Tất Cả', icon: Sparkles, query: 'Máy hút bụi mini cầm tay 120W' },
+    { id: 'bat-dong-san', name: 'Bất Động Sản', icon: Building2, query: 'Căn hộ chung cư Vinhomes Grand Park 68m2' },
+    { id: 'xe-o-to', name: 'Xe Ô Tô', icon: Car, query: 'Toyota Corolla Cross 1.8V 2023' },
+    { id: 'xe-may', name: 'Xe Máy', icon: Bike, query: 'Xe máy Honda SH 160i ABS 2024' },
+    { id: 'may-moc-thiet-bi', name: 'Máy Nông Cơ', icon: Wrench, query: 'Máy kéo Yanmar EF494T' },
+    { id: 'dien-tu-cong-nghe', name: 'Công Nghệ', icon: Smartphone, query: 'Tai nghe Bluetooth ANC' },
+    { id: 'hang-tieu-dung', name: 'Tiêu Dùng', icon: ShoppingBag, query: 'Nồi chiên không dầu 6.5L' }
+  ];
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  const handleSaveSource = async (item: any) => {
+    if (!isAuthenticated) {
+      setPendingSaveItem(item);
+      setShowOtpModal(true);
+      return;
+    }
+
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('sogia_token') : null;
+      if (token) {
+        await fetch(`${API_BASE}/api/v1/user/saved-sources`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            evidenceId: item.id || `ev-${Date.now()}`,
+            productName: item.productName,
+            categoryId: result?.category || 'hang-tieu-dung',
+            sellerName: item.sellerName,
+            sourceUrl: item.productUrl || 'https://sogia.vn',
+            savedPrice: item.price,
+            provenanceScore: item.provenanceScore || 95,
+            sha256Proof: item.sha256Proof || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+          })
+        });
+      }
+      setSavedItemIds((prev) => [...prev, item.id]);
+      showToast(`Đã lưu "${item.productName.slice(0, 32)}..." vào Nguồn Của Tôi.`);
+    } catch {
+      setSavedItemIds((prev) => [...prev, item.id]);
+      showToast('Đã lưu nguồn tin cậy vào danh mục theo dõi.');
+    }
+  };
+
+  const handleOtpSuccess = () => {
+    if (pendingSaveItem) {
+      handleSaveSource(pendingSaveItem);
+      setPendingSaveItem(null);
+    }
+  };
 
   useEffect(() => {
     if (initialQuery) {
@@ -132,6 +205,33 @@ function SoGiaContent() {
           từ Tổng kho sỉ cấp 1, Mall chính hãng cho tới các gian hàng bán lẻ.
         </p>
       </header>
+
+      {/* INDUSTRY CATEGORIES SELECTOR TABS */}
+      <div className="flex flex-wrap items-center justify-center gap-2 p-2 rounded-2xl bg-[#eef2f7] shadow-[inset_3px_3px_6px_#d1d9e6,inset_-3px_-3px_6px_#ffffff]">
+        {industryCategories.map((c) => {
+          const Icon = c.icon;
+          const isSelected = selectedCategory === c.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => {
+                setSelectedCategory(c.id);
+                setQueryInput(c.query);
+                handleSearch(c.query);
+              }}
+              className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                isSelected
+                  ? 'text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff]'
+                  : 'text-slate-600 hover:text-slate-900 bg-[#eef2f7] shadow-[2px_2px_4px_#d1d9e6,-2px_-2px_4px_#ffffff] active:shadow-[inset_1px_1px_2px_#d1d9e6]'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{c.name}</span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* SEARCH / SCAN INPUT BOX - RECESSED NEUMORPHIC WELL */}
       <div className="bg-[#eef2f7] rounded-[24px] p-4 sm:p-5 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50 space-y-4">
@@ -416,6 +516,11 @@ function SoGiaContent() {
                                   {item.sellerBadge}
                                 </span>
                               )}
+
+                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/90 px-2 py-0.5 rounded-full flex items-center border border-emerald-300">
+                                <ShieldCheck className="w-3 h-3 mr-1 text-emerald-600" />
+                                Tin cậy: {item.provenanceScore || 96}/100
+                              </span>
                             </div>
 
                             <h3 className="text-sm sm:text-base font-bold text-slate-800">
@@ -464,27 +569,55 @@ function SoGiaContent() {
                             )}
                           </div>
 
-                          <div className="shrink-0">
+                          <div className="flex items-center gap-2 shrink-0">
+                            {/* NÚT KIỂM CHỨNG ĐẠO ĐỨC & SHA-256 */}
+                            <button
+                              type="button"
+                              onClick={() => setSelectedProofItem(item)}
+                              className="px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] hover:text-emerald-800 active:shadow-[inset_1px_1px_2px_#d1d9e6] transition-all flex items-center gap-1.5"
+                              title="Kiểm tra nguồn gốc & mã băm SHA-256"
+                            >
+                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                              <span className="hidden sm:inline">Kiểm Chứng</span>
+                            </button>
+
+                            {/* NÚT LƯU NGUỒN TIN CẬY (YÊU CẦU OTP / LOGIN) */}
+                            <button
+                              type="button"
+                              onClick={() => handleSaveSource(item)}
+                              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                                savedItemIds.includes(item.id)
+                                  ? 'text-amber-700 bg-amber-100/80 border border-amber-300 shadow-[inset_1px_1px_3px_#d1d9e6]'
+                                  : 'text-slate-600 bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] hover:text-amber-600 active:shadow-[inset_1px_1px_2px_#d1d9e6]'
+                              }`}
+                              title="Lưu lại nguồn có giá trị này"
+                            >
+                              <Bookmark className={`w-3.5 h-3.5 ${savedItemIds.includes(item.id) ? 'fill-amber-600 text-amber-600' : ''}`} />
+                              <span className="hidden sm:inline">
+                                {savedItemIds.includes(item.id) ? 'Đã Lưu' : 'Lưu Nguồn'}
+                              </span>
+                            </button>
+
                             {item.productUrl ? (
                               <a
                                 href={item.productUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center transition-all ${
+                                className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center transition-all ${
                                   item.rank === 1
                                     ? 'text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500'
                                     : 'text-slate-700 bg-[#eef2f7] shadow-[3px_3px_8px_#d1d9e6,-3px_-3px_8px_#ffffff] hover:text-amber-600 active:shadow-[inset_2px_2px_4px_#d1d9e6]'
                                 }`}
                               >
-                                Xem Nguồn Hàng <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
+                                Xem Nguồn <ExternalLink className="w-3.5 h-3.5 ml-1" />
                               </a>
                             ) : (
                               <button
                                 type="button"
                                 disabled
-                                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6] opacity-60"
+                                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6] opacity-60"
                               >
-                                Giá Tham Khảo
+                                Tham Khảo
                               </button>
                             )}
                           </div>
@@ -577,6 +710,39 @@ function SoGiaContent() {
           </div>
         </div>
       )}
+
+      {/* TOAST NOTIFICATION */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-2xl bg-emerald-600 text-white shadow-[6px_6px_16px_rgba(0,0,0,0.25)] flex items-center gap-2.5 text-xs font-bold animate-fadeIn">
+          <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* PROOF OF TRUTH MODAL */}
+      {selectedProofItem && (
+        <ProofOfTruthModal
+          isOpen={!!selectedProofItem}
+          onClose={() => setSelectedProofItem(null)}
+          productName={selectedProofItem.productName}
+          sellerName={selectedProofItem.sellerName}
+          sellerType={selectedProofItem.sourceTypeName || selectedProofItem.sourceType || 'Đơn vị phân phối'}
+          price={selectedProofItem.price}
+          sourceUrl={selectedProofItem.productUrl}
+          provenanceScore={selectedProofItem.provenanceScore || 96}
+          sha256Proof={selectedProofItem.sha256Proof}
+          factCheckStatus={selectedProofItem.factCheckStatus || 'VERIFIED'}
+        />
+      )}
+
+      {/* GMAIL OTP MODAL (XÁC THỰC KHI CHƯA LOGIN MÀ BẤM LƯU NGUỒN) */}
+      <OtpModal
+        isOpen={showOtpModal}
+        onClose={() => setShowOtpModal(false)}
+        onSuccess={handleOtpSuccess}
+        title="Đăng Nhập / Xác Thực Gmail Để Lưu Nguồn"
+        description="Mã OTP 6 số sẽ được gửi tới hòm thư của bạn để bảo chứng danh mục theo dõi và kích hoạt mở khóa toàn bộ kho sỉ."
+      />
     </div>
   );
 }

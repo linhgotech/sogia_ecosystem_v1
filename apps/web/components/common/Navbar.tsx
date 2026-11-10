@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { Scale, Search, ShieldCheck, User, LogOut, LayoutDashboard, Sparkles } from 'lucide-react';
+import { Scale, Search, ShieldCheck, User, LogOut, LayoutDashboard, Sparkles, Bookmark } from 'lucide-react';
 
 export function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
@@ -42,6 +42,14 @@ export function Navbar() {
             >
               <Search className="w-3.5 h-3.5 mr-1.5 text-amber-500" />
               So Giá Thông Minh (5-7 Nguồn)
+            </Link>
+
+            <Link
+              href="/saved-sources"
+              className="px-3.5 py-2 rounded-xl text-slate-600 hover:text-amber-600 hover:shadow-[3px_3px_7px_#d1d9e6,-3px_-3px_7px_#ffffff] transition-all flex items-center"
+            >
+              <Bookmark className="w-3.5 h-3.5 mr-1.5 text-amber-500" />
+              Nguồn Đã Lưu
             </Link>
 
             <Link
