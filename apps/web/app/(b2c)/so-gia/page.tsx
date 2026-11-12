@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { playChimeSound } from '@/lib/audio-chime';
+import { playChimeSound, isSoundEnabled } from '@/lib/audio-chime';
 import { ProofOfTruthModal } from '@/components/common/ProofOfTruthModal';
 import { OtpModal } from '@/components/common/OtpModal';
 import {
@@ -47,6 +47,15 @@ function SoGiaContent() {
   const [result, setResult] = useState<any>(null);
   const [visibleCount, setVisibleCount] = useState<number>(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
+
+  useEffect(() => {
+    setSoundEnabled(isSoundEnabled());
+    const handleSoundChange = (e: any) => {
+      setSoundEnabled(e.detail?.enabled ?? isSoundEnabled());
+    };
+    window.addEventListener('sogia_sound_changed', handleSoundChange);
+    return () => window.removeEventListener('sogia_sound_changed', handleSoundChange);
+  }, []);
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [savedItemIds, setSavedItemIds] = useState<string[]>([]);
   const [selectedProofItem, setSelectedProofItem] = useState<any | null>(null);
@@ -221,15 +230,11 @@ function SoGiaContent() {
   return (
     <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 space-y-8 max-w-6xl mx-auto">
       {/* HEADER SECTION - TÌM KIẾM NGUỒN SO GIÁ CHUẨN */}
-      <header className="text-center space-y-3 pt-2">
+      <header className="text-center pt-2">
         <div className="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold text-amber-600 bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff]">
           <Sparkles className="w-4 h-4 mr-1.5 text-amber-500" />
           TÌM KIẾM NGUỒN SO GIÁ CHUẨN
         </div>
-
-        <h1 className="text-3xl sm:text-5xl font-black text-slate-800 tracking-tight">
-          Tìm Kiếm Nguồn &amp; So Giá Thực Tế
-        </h1>
       </header>
 
       {/* INDUSTRY CATEGORIES SELECTOR TABS */}
@@ -281,48 +286,27 @@ function SoGiaContent() {
           </button>
         </form>
 
-        {/* QUICK SUGGESTIONS & SOUND TOGGLE */}
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs pt-1 px-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-slate-400 font-semibold text-[11px]">Gợi ý so giá nhanh:</span>
-            {[
-              'Máy hút bụi mini cầm tay 120W',
-              'Nồi chiên không dầu 6.5L',
-              'Tai nghe Bluetooth ANC',
-              'Máy kéo Yanmar EF494T'
-            ].map((kw) => (
-              <button
-                key={kw}
-                type="button"
-                onClick={() => {
-                  setQueryInput(kw);
-                  handleSearch(kw);
-                }}
-                className="px-3 py-1 rounded-lg bg-[#eef2f7] text-slate-600 hover:text-amber-600 font-medium text-[11px] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_1px_1px_3px_#d1d9e6] transition-all"
-              >
-                {kw}
-              </button>
-            ))}
-          </div>
-
-          {/* 3D NEUMORPHIC AUDIO TOGGLE BUTTON */}
-          <button
-            type="button"
-            onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`flex items-center justify-center w-9 h-9 rounded-xl transition-all ${
-              soundEnabled
-                ? 'bg-[#eef2f7] text-amber-500 shadow-[3px_3px_7px_rgba(245,158,11,0.35),-3px_-3px_7px_#ffffff] border border-amber-300/40 hover:text-amber-600'
-                : 'bg-[#eef2f7] text-slate-400 shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] hover:text-slate-600'
-            }`}
-            title={soundEnabled ? 'Âm thanh: ĐANG BẬT (Bấm để tắt)' : 'Âm thanh: ĐÃ TẮT (Bấm để bật)'}
-            aria-label="Bật tắt âm thanh"
-          >
-            {soundEnabled ? (
-              <Volume2 className="w-4 h-4 drop-shadow-[0_1px_2px_rgba(245,158,11,0.4)]" />
-            ) : (
-              <VolumeX className="w-4 h-4" />
-            )}
-          </button>
+        {/* QUICK SUGGESTIONS */}
+        <div className="flex flex-wrap items-center gap-2 text-xs pt-1 px-1">
+          <span className="text-slate-400 font-semibold text-[11px]">Gợi ý so giá nhanh:</span>
+          {[
+            'Máy hút bụi mini cầm tay 120W',
+            'Nồi chiên không dầu 6.5L',
+            'Tai nghe Bluetooth ANC',
+            'Máy kéo Yanmar EF494T'
+          ].map((kw) => (
+            <button
+              key={kw}
+              type="button"
+              onClick={() => {
+                setQueryInput(kw);
+                handleSearch(kw);
+              }}
+              className="px-3 py-1 rounded-lg bg-[#eef2f7] text-slate-600 hover:text-amber-600 font-medium text-[11px] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_1px_1px_3px_#d1d9e6] transition-all"
+            >
+              {kw}
+            </button>
+          ))}
         </div>
       </div>
 

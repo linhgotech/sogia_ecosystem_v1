@@ -212,13 +212,10 @@ export default function SavedSourcesPage() {
       {/* HEADER SECTION */}
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
-          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold text-amber-600 bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] mb-2">
+          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold text-amber-600 bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]">
             <Bookmark className="w-3.5 h-3.5 mr-1.5 text-amber-500" />
             NGUỒN ĐÃ LƯU &amp; GIÁM SÁT BIẾN ĐỘNG GIÁ
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">
-            Nguồn Đã Lưu &amp; Giám Sát Biến Động Giá
-          </h1>
         </div>
 
         <Link

@@ -23,6 +23,7 @@ interface AuthContextType {
   verifyOtp: (email: string, otp: string, purpose?: string, full_name?: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => void;
   loginWithDemo: (role: 'user' | 'admin') => Promise<void>;
+  updateUser: (partial: Partial<User>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -219,6 +220,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const updateUser = (partial: Partial<User>) => {
+    if (!user) return;
+    const updated = { ...user, ...partial };
+    setUser(updated);
+    localStorage.setItem('sogia_user', JSON.stringify(updated));
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -232,7 +240,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         requestOtp,
         verifyOtp,
         logout,
-        loginWithDemo
+        loginWithDemo,
+        updateUser
       }}
     >
       {children}

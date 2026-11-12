@@ -1,10 +1,26 @@
 /**
+ * Trình quản lý trạng thái âm thanh toàn hệ thống (Global Sound State)
+ */
+export function isSoundEnabled(): boolean {
+  if (typeof window === 'undefined') return true;
+  const stored = localStorage.getItem('sogia_sound_enabled');
+  return stored === null ? true : stored === 'true';
+}
+
+export function setSoundEnabled(enabled: boolean) {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem('sogia_sound_enabled', enabled ? 'true' : 'false');
+  window.dispatchEvent(new CustomEvent('sogia_sound_changed', { detail: { enabled } }));
+}
+
+/**
  * Bộ tổng hợp âm thanh chuông "tính ting" thông báo sử dụng Web Audio API
  * Tự động tạo hai sóng âm hài hòa (sine wave) trong trẻo, êm tai, không giật lag
  * Hoạt động mượt mà trên mọi trình duyệt mà không cần tải file MP3 ngoài
  */
 export function playChimeSound() {
   if (typeof window === 'undefined') return;
+  if (!isSoundEnabled()) return;
 
   try {
     const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;

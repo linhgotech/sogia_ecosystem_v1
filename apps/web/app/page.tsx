@@ -45,28 +45,11 @@ export default function HomePage() {
   return (
     <div className="space-y-12 pb-16">
       {/* HERO SECTION - REFINED NEUMORPHIC SOFT LIGHT CANVAS */}
-      <section className="pt-8 sm:pt-14 pb-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
+      <section className="pt-6 sm:pt-10 pb-10 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold text-amber-700 bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff]">
             <Sparkles className="w-4 h-4 mr-1.5 text-amber-500" />
             BẢO CHỨNG ĐẠO ĐỨC THÔNG TIN
-          </div>
-
-          <div className="space-y-2">
-            <h1
-              className="text-4xl sm:text-6xl font-black tracking-tight"
-              style={{
-                color: '#0f172a',
-                textShadow:
-                  '0 1px 0 #cbd5e1, 0 2px 0 #94a3b8, 0 3px 2px rgba(15, 23, 42, 0.15), 0 0 10px rgba(245, 158, 11, 0.2)'
-              }}
-            >
-              SO <span className="text-amber-500" style={{ textShadow: '0 1px 0 #d97706, 0 2px 0 #b45309, 0 3px 2px rgba(180, 83, 9, 0.3)' }}>GIÁ</span>
-            </h1>
-
-            <p className="text-xs sm:text-sm font-mono font-black tracking-[0.3em] text-amber-600/90 uppercase">
-              SO GIÁ CHUẨN
-            </p>
           </div>
 
           {/* UNIFIED SEARCH BOX */}
