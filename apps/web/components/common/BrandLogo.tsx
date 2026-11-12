@@ -31,14 +31,14 @@ export function BrandLogo({ size = 'md', href = '/', className = '' }: BrandLogo
 
   const content = (
     <div className={`flex items-center space-x-3 group ${className}`}>
-      {/* 3D GOLD SHIELD EMBLEM */}
-      <div className="relative shrink-0 rounded-2xl p-1 bg-[#eef2f7] shadow-[4px_4px_10px_#d1d9e6,-4px_-4px_10px_#ffffff] group-hover:shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] transition-all">
+      {/* 3D GOLD SHIELD EMBLEM - TRANSPARENT BACKGROUND */}
+      <div className="relative shrink-0 flex items-center justify-center p-1 rounded-2xl bg-[#eef2f7] shadow-[4px_4px_10px_#d1d9e6,-4px_-4px_10px_#ffffff] group-hover:shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] transition-all">
         <Image
           src="/logo.png"
-          alt="SO GIÁ - Logo"
+          alt="SO GIÁ"
           width={imageSizes[size].w}
           height={imageSizes[size].h}
-          className="rounded-xl object-contain drop-shadow-[0_2px_4px_rgba(180,83,9,0.25)]"
+          className="object-contain drop-shadow-[0_4px_8px_rgba(180,83,9,0.32)] transition-transform duration-300 group-hover:scale-105"
           priority
         />
       </div>

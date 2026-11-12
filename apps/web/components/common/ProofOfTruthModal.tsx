@@ -137,7 +137,7 @@ export function ProofOfTruthModal({
           <div className="p-3 rounded-xl bg-[#eef2f7] shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] border border-white/50">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-700 mb-1">
               <Database className="w-3.5 h-3.5 text-purple-500" />
-              <span>Zero-Hallucination</span>
+              <span>Không Tự Suy Diễn</span>
             </div>
             <p className="text-[11px] text-slate-500 leading-tight">
               Tuyệt đối không sinh URL ảo hay bịa đặt giá cả thị trường.

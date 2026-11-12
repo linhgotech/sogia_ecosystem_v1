@@ -10,19 +10,19 @@ export function Footer() {
         <div className="space-y-3 md:col-span-1">
           <BrandLogo size="md" />
           <p className="text-xs leading-relaxed text-slate-500 pt-1">
-            Hạ tầng so giá chuẩn và thẩm định giá độc lập hàng đầu Việt Nam. Cam kết Zero-Hallucination và bảo chứng chứng lý số SHA-256.
+            Hạ tầng so giá chuẩn và thẩm định giá độc lập hàng đầu Việt Nam. Bảo chứng đạo đức thông tin và chứng lý số SHA-256.
           </p>
         </div>
 
         {/* CỘT 1: TÌM KIẾM NGUỒN */}
         <div>
           <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center">
-            <Search className="w-3.5 h-3.5 mr-1.5 text-amber-500" /> 1. Tìm Kiếm Nguồn
+            <Search className="w-3.5 h-3.5 mr-1.5 text-amber-500" /> Tìm Kiếm Nguồn
           </h4>
           <ul className="text-xs space-y-2">
             <li>
               <Link href="/so-gia" className="hover:text-amber-600 transition-colors">
-                Đồng bộ 5 - 7 nguồn uy tín toàn quốc
+                Đồng bộ nguồn hàng uy tín toàn quốc
               </Link>
             </li>
             <li>
@@ -41,7 +41,7 @@ export function Footer() {
         {/* CỘT 2: PHÂN HỆ NGƯỜI DÙNG */}
         <div>
           <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center">
-            <Bookmark className="w-3.5 h-3.5 mr-1.5 text-amber-500" /> 2. Phân Hệ Người Dùng
+            <Bookmark className="w-3.5 h-3.5 mr-1.5 text-amber-500" /> Nguồn Đã Lưu &amp; Giám Sát Giá
           </h4>
           <ul className="text-xs space-y-2">
             <li>
@@ -65,7 +65,7 @@ export function Footer() {
         {/* CỘT 3: PHÂN HỆ THẨM ĐỊNH GIÁ */}
         <div>
           <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center">
-            <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-teal-600" /> 3. Phân Hệ Thẩm Định Giá
+            <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-teal-600" /> Phân Hệ Thẩm Định Giá
           </h4>
           <ul className="text-xs space-y-2">
             <li>
@@ -92,7 +92,7 @@ export function Footer() {
         <div className="mt-2 sm:mt-0 flex space-x-4 font-mono text-[11px]">
           <span>Tiêu chuẩn TĐG 08</span>
           <span>Bảo chứng SHA-256</span>
-          <span>Zero-Hallucination</span>
+          <span>Bảo Chứng Đạo Đức Thông Tin</span>
         </div>
       </div>
     </footer>

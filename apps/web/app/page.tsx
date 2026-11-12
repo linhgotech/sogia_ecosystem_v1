@@ -49,7 +49,7 @@ export default function HomePage() {
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold text-amber-700 bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff]">
             <Sparkles className="w-4 h-4 mr-1.5 text-amber-500" />
-            BẢO CHỨNG ĐẠO ĐỨC THÔNG TIN • ZERO-HALLUCINATION
+            BẢO CHỨNG ĐẠO ĐỨC THÔNG TIN
           </div>
 
           <div className="space-y-2">
@@ -68,11 +68,6 @@ export default function HomePage() {
               SO GIÁ CHUẨN
             </p>
           </div>
-
-          <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto leading-relaxed">
-            Hạ tầng bóc tách dữ liệu giá trị từ các nguồn uy tín toàn quốc.
-            Không tự suy diễn, bảo chứng chứng lý số SHA-256 cho người mua và chuyên gia thẩm định.
-          </p>
 
           {/* UNIFIED SEARCH BOX */}
           <div className="max-w-2xl mx-auto pt-2">
@@ -124,20 +119,17 @@ export default function HomePage() {
       {/* 3 CORE PILLARS SECTION - GỌN NHẸ & THÔNG THOÁNG */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* PILLAR 1: TÌM KIẾM NGUỒN */}
+          {/* PILLAR 1: TÌM KIẾM NGUỒN SO GIÁ CHUẨN */}
           <div className="bg-[#eef2f7] rounded-[24px] p-6 sm:p-7 shadow-[6px_6px_16px_#d1d9e6,-6px_-6px_16px_#ffffff] border border-white/60 flex flex-col justify-between space-y-5">
             <div className="space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] flex items-center justify-center text-amber-500">
                 <Search className="w-6 h-6" />
               </div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 block">
-                NGHIỆP VỤ 1
-              </span>
-              <h2 className="text-lg font-black text-slate-800">
-                Tìm Kiếm Nguồn
+              <h2 className="text-lg font-black text-slate-800 tracking-tight">
+                TÌM KIẾM NGUỒN SO GIÁ CHUẨN
               </h2>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Đồng bộ 5 - 7 nguồn cung ứng thực tế từ tổng kho sỉ, đại lý ủy quyền và sàn uy tín. Bóc tách bẫy giá ảo và cấp mã băm SHA-256.
+                Đồng bộ trực tiếp các nguồn cung ứng giá trị từ tổng kho sỉ, đại lý ủy quyền và sàn uy tín. Bóc tách bẫy giá ảo và bảo chứng mã băm SHA-256.
               </p>
             </div>
 
@@ -149,17 +141,14 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* PILLAR 2: PHÂN HỆ NGƯỜI DÙNG */}
+          {/* PILLAR 2: NGUỒN ĐÃ LƯU & GIÁM SÁT BIẾN ĐỘNG GIÁ */}
           <div className="bg-[#eef2f7] rounded-[24px] p-6 sm:p-7 shadow-[6px_6px_16px_#d1d9e6,-6px_-6px_16px_#ffffff] border border-white/60 flex flex-col justify-between space-y-5">
             <div className="space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] flex items-center justify-center text-amber-600">
                 <Bookmark className="w-6 h-6" />
               </div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 block">
-                NGHIỆP VỤ 2
-              </span>
-              <h2 className="text-lg font-black text-slate-800">
-                Phân Hệ Người Dùng
+              <h2 className="text-lg font-black text-slate-800 tracking-tight">
+                NGUỒN ĐÃ LƯU &amp; GIÁM SÁT BIẾN ĐỘNG GIÁ
               </h2>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Quản lý danh mục nguồn tin cậy đã lưu, cảnh báo giảm giá tự động, đăng ký/đăng nhập nhanh gọn qua mã OTP Gmail 6 số.
@@ -180,11 +169,8 @@ export default function HomePage() {
               <div className="w-12 h-12 rounded-2xl bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] flex items-center justify-center text-teal-600">
                 <ShieldCheck className="w-6 h-6" />
               </div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-teal-600 block">
-                NGHIỆP VỤ 3
-              </span>
-              <h2 className="text-lg font-black text-slate-800">
-                Phân Hệ Thẩm Định Giá
+              <h2 className="text-lg font-black text-slate-800 tracking-tight">
+                PHÂN HỆ THẨM ĐỊNH GIÁ
               </h2>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Tạo lập bộ hồ sơ tài sản so sánh chuẩn Tiêu chuẩn Thẩm định giá Việt Nam số 08. Bảo lưu ảnh gốc WORM và tích hợp VietQR tự động.

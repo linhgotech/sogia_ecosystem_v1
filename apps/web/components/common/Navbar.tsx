@@ -23,7 +23,7 @@ export function Navbar() {
               className="px-3.5 py-2 rounded-xl text-slate-700 hover:text-amber-600 hover:shadow-[3px_3px_7px_#d1d9e6,-3px_-3px_7px_#ffffff] transition-all flex items-center"
             >
               <Search className="w-3.5 h-3.5 mr-1.5 text-amber-500" />
-              1. Tìm Kiếm Nguồn
+              Tìm Kiếm Nguồn
             </Link>
 
             <Link
@@ -31,7 +31,7 @@ export function Navbar() {
               className="px-3.5 py-2 rounded-xl text-slate-600 hover:text-amber-600 hover:shadow-[3px_3px_7px_#d1d9e6,-3px_-3px_7px_#ffffff] transition-all flex items-center"
             >
               <Bookmark className="w-3.5 h-3.5 mr-1.5 text-amber-500" />
-              2. Phân Hệ Người Dùng
+              Nguồn Đã Lưu &amp; Giám Sát Giá
             </Link>
 
             <Link
@@ -39,7 +39,7 @@ export function Navbar() {
               className="px-3.5 py-2 rounded-xl text-slate-600 hover:text-amber-600 hover:shadow-[3px_3px_7px_#d1d9e6,-3px_-3px_7px_#ffffff] transition-all flex items-center"
             >
               <ShieldCheck className="w-3.5 h-3.5 mr-1.5 text-teal-600" />
-              3. Phân Hệ Thẩm Định Giá
+              Phân Hệ Thẩm Định Giá
             </Link>
 
             {isAdmin && (

@@ -19,6 +19,7 @@ import {
   Lock,
   Unlock,
   Volume2,
+  VolumeX,
   TrendingDown,
   Building2,
   Store,
@@ -71,6 +72,26 @@ function SoGiaContent() {
   };
 
   const handleSaveSource = async (item: any) => {
+    // 1. NẾU ĐÃ LƯU: BẤM LẦN NỮA LÀ BỎ LƯU (ON/OFF TOGGLE)
+    if (savedItemIds.includes(item.id)) {
+      setSavedItemIds((prev) => prev.filter((id) => id !== item.id));
+      showToast(`Đã bỏ lưu "${item.productName.slice(0, 32)}..."`);
+
+      try {
+        const token = typeof window !== 'undefined' ? localStorage.getItem('sogia_token') : null;
+        if (token) {
+          await fetch(`${API_BASE}/api/v1/user/saved-sources/${item.id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+          });
+        }
+      } catch {
+        // local state already updated
+      }
+      return;
+    }
+
+    // 2. NẾU CHƯA LƯU: YÊU CẦU ĐĂNG NHẬP HOẶC OTP GMAIL
     if (!isAuthenticated) {
       setPendingSaveItem(item);
       setShowOtpModal(true);
@@ -199,20 +220,16 @@ function SoGiaContent() {
 
   return (
     <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 space-y-8 max-w-6xl mx-auto">
-      {/* HEADER SECTION - PILLAR 1: TÌM KIẾM NGUỒN */}
+      {/* HEADER SECTION - TÌM KIẾM NGUỒN SO GIÁ CHUẨN */}
       <header className="text-center space-y-3 pt-2">
         <div className="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold text-amber-600 bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff]">
           <Sparkles className="w-4 h-4 mr-1.5 text-amber-500" />
-          NGHIỆP VỤ 1 • TÌM KIẾM NGUỒN SO GIÁ CHUẨN
+          TÌM KIẾM NGUỒN SO GIÁ CHUẨN
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-black text-slate-800 tracking-tight">
           Tìm Kiếm Nguồn &amp; So Giá Thực Tế
         </h1>
-
-        <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto leading-relaxed">
-          Đồng bộ 5 - 7 nguồn kiểm chứng toàn quốc, loại bỏ giá ảo, bảo chứng dữ liệu bằng mã băm SHA-256.
-        </p>
       </header>
 
       {/* INDUSTRY CATEGORIES SELECTOR TABS */}
@@ -288,14 +305,23 @@ function SoGiaContent() {
             ))}
           </div>
 
-          {/* SOUND CHIME TOGGLE */}
+          {/* 3D NEUMORPHIC AUDIO TOGGLE BUTTON */}
           <button
             type="button"
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className="flex items-center space-x-1.5 text-slate-500 hover:text-amber-600 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_1px_1px_3px_#d1d9e6] transition-all"
+            className={`flex items-center justify-center w-9 h-9 rounded-xl transition-all ${
+              soundEnabled
+                ? 'bg-[#eef2f7] text-amber-500 shadow-[3px_3px_7px_rgba(245,158,11,0.35),-3px_-3px_7px_#ffffff] border border-amber-300/40 hover:text-amber-600'
+                : 'bg-[#eef2f7] text-slate-400 shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] hover:text-slate-600'
+            }`}
+            title={soundEnabled ? 'Âm thanh: ĐANG BẬT (Bấm để tắt)' : 'Âm thanh: ĐÃ TẮT (Bấm để bật)'}
+            aria-label="Bật tắt âm thanh"
           >
-            <Volume2 className={`w-3.5 h-3.5 ${soundEnabled ? 'text-amber-500' : 'text-slate-400'}`} />
-            <span>Âm thanh tính ting: {soundEnabled ? 'BẬT' : 'TẮT'}</span>
+            {soundEnabled ? (
+              <Volume2 className="w-4 h-4 drop-shadow-[0_1px_2px_rgba(245,158,11,0.4)]" />
+            ) : (
+              <VolumeX className="w-4 h-4" />
+            )}
           </button>
         </div>
       </div>
@@ -350,10 +376,6 @@ function SoGiaContent() {
               </p>
             </div>
           </div>
-
-          <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">
-            THÀNH VIÊN ĐÃ XÁC THỰC
-          </span>
         </div>
       )}
 
@@ -445,12 +467,12 @@ function SoGiaContent() {
             </div>
           )}
 
-          {/* 5 - 7 SYNCHRONIZED COMPARATIVE PRODUCTS - EACH IS A PROMINENT ROW CARD */}
+          {/* SYNCHRONIZED COMPARATIVE PRODUCTS - EACH IS A PROMINENT ROW CARD */}
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-1">
               <div>
                 <h2 className="text-lg font-black text-slate-800 tracking-tight">
-                  Bảng So Giá Toàn Diện (Đồng bộ {result.comparativeProducts.length} Nguồn Hàng)
+                  Bảng So Giá Toàn Diện ({result.comparativeProducts.length} Nguồn Đồng Bộ)
                 </h2>
                 <p className="text-xs text-slate-500">
                   Xếp hạng từ nguồn hàng giá rẻ nhất đến gian hàng giá cao nhất thị trường
@@ -458,7 +480,7 @@ function SoGiaContent() {
               </div>
 
               <span className="text-xs font-mono font-bold text-amber-600 bg-[#eef2f7] px-3 py-1 rounded-lg shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]">
-                {visibleCount} / {result.comparativeProducts.length} nguồn hàng đã nạp
+                {visibleCount} / {result.comparativeProducts.length} nguồn đã nạp
               </span>
             </div>
 
@@ -488,7 +510,7 @@ function SoGiaContent() {
                         <div className="filter blur-[4px] select-none opacity-40 pointer-events-none flex flex-col md:flex-row justify-between items-center gap-4">
                           <div className="flex items-center space-x-4 w-full">
                             <div className="w-10 h-10 rounded-full bg-slate-300 flex items-center justify-center font-bold">
-                              #{item.rank}
+                              {item.rank}
                             </div>
                             <div className="space-y-1">
                               <span className="text-xs font-bold text-amber-600 uppercase">
@@ -513,7 +535,7 @@ function SoGiaContent() {
                             </div>
                             <div>
                               <div className="inline-flex items-center text-[10px] font-black uppercase text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                                Top #{item.rank} • Nguồn Sỉ Chất Lượng Nhất
+                                Top {item.rank} • Nguồn Sỉ Chất Lượng Nhất
                               </div>
                               <h4 className="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">
                                 Dành riêng cho thành viên đã đăng nhập
@@ -557,7 +579,7 @@ function SoGiaContent() {
                                 : 'bg-[#eef2f7] text-slate-600 shadow-[3px_3px_6px_#d1d9e6,-3px_-3px_6px_#ffffff]'
                             }`}
                           >
-                            #{item.rank}
+                            {item.rank}
                           </div>
 
                           <div className="space-y-1">
@@ -644,16 +666,16 @@ function SoGiaContent() {
                               <span className="hidden sm:inline">Kiểm Chứng</span>
                             </button>
 
-                            {/* NÚT LƯU NGUỒN TIN CẬY (YÊU CẦU OTP / LOGIN) */}
+                            {/* NÚT LƯU / BỎ LƯU NGUỒN TIN CẬY (ON/OFF TOGGLE) */}
                             <button
                               type="button"
                               onClick={() => handleSaveSource(item)}
                               className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                                 savedItemIds.includes(item.id)
-                                  ? 'text-amber-700 bg-amber-100/80 border border-amber-300 shadow-[inset_1px_1px_3px_#d1d9e6]'
+                                  ? 'text-amber-700 bg-amber-100/90 border border-amber-300 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]'
                                   : 'text-slate-600 bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] hover:text-amber-600 active:shadow-[inset_1px_1px_2px_#d1d9e6]'
                               }`}
-                              title="Lưu lại nguồn có giá trị này"
+                              title={savedItemIds.includes(item.id) ? 'Bấm để bỏ lưu nguồn này' : 'Bấm để lưu nguồn này vào Nguồn Của Tôi'}
                             >
                               <Bookmark className={`w-3.5 h-3.5 ${savedItemIds.includes(item.id) ? 'fill-amber-600 text-amber-600' : ''}`} />
                               <span className="hidden sm:inline">

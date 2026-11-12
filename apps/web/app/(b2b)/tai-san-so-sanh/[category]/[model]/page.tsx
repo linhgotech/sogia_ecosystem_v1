@@ -36,9 +36,21 @@ export default function AssetDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4">
-        <div className="w-12 h-12 rounded-full border-4 border-amber-500 border-t-transparent animate-spin" />
-        <p className="text-sm text-slate-500 font-mono">Đang truy xuất dữ liệu tài sản so sánh & mã băm SHA-256...</p>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center px-4">
+        <div className="w-full max-w-md bg-[#eef2f7] rounded-[24px] p-6 sm:p-8 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50 space-y-4 text-center">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-600 px-1">
+            <span className="flex items-center text-amber-600">
+              <ShieldCheck className="w-4 h-4 mr-1.5 text-amber-500" />
+              SO GIÁ CHUẨN
+            </span>
+            <span className="font-mono text-amber-600">Đang đồng bộ...</span>
+          </div>
+
+          {/* NEUMORPHIC PROGRESS BAR */}
+          <div className="h-4 w-full bg-[#eef2f7] rounded-full shadow-[inset_3px_3px_6px_#d1d9e6,inset_-3px_-3px_6px_#ffffff] p-0.5 overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 shadow-[2px_2px_6px_rgba(245,158,11,0.5)] animate-pulse w-3/4 transition-all duration-700" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -79,7 +91,7 @@ export default function AssetDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#eef2f7] text-amber-600 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]">
                 <ShieldCheck className="w-4 h-4 mr-1 text-amber-500" />
-                NGHIỆP VỤ 3 • PHÂN HỆ THẨM ĐỊNH GIÁ
+                PHÂN HỆ THẨM ĐỊNH GIÁ
               </span>
               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#eef2f7] text-teal-700 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]">
                 Tiêu Chuẩn Thẩm Định Giá VN Số 08
