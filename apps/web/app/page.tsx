@@ -4,17 +4,17 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ShieldCheck,
   Search,
-  Sparkles,
+  ShieldCheck,
+  Bookmark,
   ArrowRight,
-  CheckCircle2,
-  Lock,
-  QrCode,
-  Award,
-  Layers,
-  Store,
-  FileCheck2
+  Sparkles,
+  Building2,
+  Car,
+  Bike,
+  Wrench,
+  Smartphone,
+  ShoppingBag
 } from 'lucide-react';
 
 export default function HomePage() {
@@ -33,31 +33,50 @@ export default function HomePage() {
     }
   };
 
+  const quickCategories = [
+    { name: 'Bất Động Sản', query: 'Căn hộ chung cư Vinhomes Grand Park 68m2', icon: Building2 },
+    { name: 'Xe Ô Tô', query: 'Toyota Corolla Cross 1.8V 2023', icon: Car },
+    { name: 'Xe Máy', query: 'Xe máy Honda SH 160i ABS 2024', icon: Bike },
+    { name: 'Máy Móc Cơ Giới', query: 'Máy kéo Yanmar EF494T', icon: Wrench },
+    { name: 'Công Nghệ', query: 'Tai nghe Bluetooth ANC', icon: Smartphone },
+    { name: 'Tiêu Dùng', query: 'Máy hút bụi mini cầm tay 120W', icon: ShoppingBag }
+  ];
+
   return (
-    <div className="space-y-16 pb-20">
-      {/* HERO SECTION - NEUMORPHIC SOFT LIGHT CANVAS */}
-      <section className="pt-12 pb-16 px-4 sm:px-6 lg:px-8 border-b border-[#d1d9e6]/50">
-        <div className="max-w-6xl mx-auto text-center space-y-7">
+    <div className="space-y-12 pb-16">
+      {/* HERO SECTION - REFINED NEUMORPHIC SOFT LIGHT CANVAS */}
+      <section className="pt-8 sm:pt-14 pb-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold text-amber-700 bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff]">
             <Sparkles className="w-4 h-4 mr-1.5 text-amber-500" />
-            HỆ SINH THÁI SO GIÁ • KIẾN TRÚC MODULE TOÀN DIỆN
+            BẢO CHỨNG ĐẠO ĐỨC THÔNG TIN • ZERO-HALLUCINATION
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-800 tracking-tight leading-tight">
-            NỀN TẢNG SO GIÁ THÔNG MINH <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600">
-              ĐỒNG BỘ 5 - 7 NGUỒN HÀNG HÓA
-            </span>
-          </h1>
+          <div className="space-y-2">
+            <h1
+              className="text-4xl sm:text-6xl font-black tracking-tight"
+              style={{
+                color: '#0f172a',
+                textShadow:
+                  '0 1px 0 #cbd5e1, 0 2px 0 #94a3b8, 0 3px 2px rgba(15, 23, 42, 0.15), 0 0 10px rgba(245, 158, 11, 0.2)'
+              }}
+            >
+              SO <span className="text-amber-500" style={{ textShadow: '0 1px 0 #d97706, 0 2px 0 #b45309, 0 3px 2px rgba(180, 83, 9, 0.3)' }}>GIÁ</span>
+            </h1>
 
-          <p className="max-w-3xl mx-auto text-sm sm:text-base text-slate-500 leading-relaxed">
-            Hệ thống tự động quét và đối chiếu giá bán từ <strong>Tổng Kho Sỉ Cấp 1</strong>, Nhà phân phối độc quyền,
-            Mall chính hãng cho tới các sàn thương mại điện tử. Giúp bóc tách hiện tượng nâng giá ảo và trích xuất hồ sơ tài sản so sánh có dấu vết kiểm toán độc lập.
+            <p className="text-xs sm:text-sm font-mono font-black tracking-[0.3em] text-amber-600/90 uppercase">
+              SO GIÁ CHUẨN
+            </p>
+          </div>
+
+          <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto leading-relaxed">
+            Hạ tầng bóc tách dữ liệu giá trị từ các nguồn uy tín toàn quốc.
+            Không tự suy diễn, bảo chứng chứng lý số SHA-256 cho người mua và chuyên gia thẩm định.
           </p>
 
-          {/* UNIFIED SEARCH BOX - NEUMORPHIC INSET WELL */}
-          <div className="max-w-3xl mx-auto pt-2">
-            <div className="bg-[#eef2f7] rounded-[24px] p-3 sm:p-4 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50">
+          {/* UNIFIED SEARCH BOX */}
+          <div className="max-w-2xl mx-auto pt-2">
+            <div className="bg-[#eef2f7] rounded-[24px] p-2.5 sm:p-3.5 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50">
               <form onSubmit={handleSearch} className="relative flex items-center">
                 <div className="absolute left-4 text-slate-400">
                   <Search className="w-5 h-5 text-amber-500" />
@@ -66,205 +85,118 @@ export default function HomePage() {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Nhập tên sản phẩm (ví dụ: Máy hút bụi 120W, Nồi chiên 6.5L) hoặc dán đường link..."
-                  className="w-full pl-12 pr-36 py-4 rounded-xl bg-[#eef2f7] text-slate-800 placeholder-slate-400 text-sm focus:outline-none shadow-[inset_4px_4px_8px_#d1d9e6,inset_-4px_-4px_8px_#ffffff] transition-all"
+                  placeholder="Nhập tên sản phẩm hoặc dán link khảo sát..."
+                  className="w-full pl-12 pr-32 py-3.5 rounded-xl bg-[#eef2f7] text-slate-800 placeholder-slate-400 text-xs sm:text-sm font-medium focus:outline-none shadow-[inset_3px_3px_6px_#d1d9e6,inset_-3px_-3px_6px_#ffffff]"
                 />
                 <button
                   type="submit"
-                  className="absolute right-2 px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[4px_4px_10px_rgba(245,158,11,0.4),-4px_-4px_10px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_5px_rgba(0,0,0,0.25)] transition-all flex items-center"
+                  className="absolute right-1.5 px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.25)] transition-all flex items-center"
                 >
                   So Giá <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </button>
               </form>
             </div>
 
-            {/* Quick Suggestions */}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
-              <span className="font-semibold text-[11px]">Tra cứu nhanh:</span>
-              <Link
-                href="/so-gia?q=Máy hút bụi mini cầm tay 120W"
-                className="px-3 py-1 rounded-lg bg-[#eef2f7] text-slate-700 hover:text-amber-600 font-semibold text-[11px] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_1px_1px_3px_#d1d9e6] transition-all"
-              >
-                Máy hút bụi 120W
-              </Link>
-              <Link
-                href="/so-gia?q=Nồi chiên không dầu điện tử 6.5L"
-                className="px-3 py-1 rounded-lg bg-[#eef2f7] text-slate-700 hover:text-amber-600 font-semibold text-[11px] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_1px_1px_3px_#d1d9e6] transition-all"
-              >
-                Nồi chiên 6.5L
-              </Link>
-              <Link
-                href="/tai-san-so-sanh/nong-co/EF494T"
-                className="px-3 py-1 rounded-lg bg-[#eef2f7] text-teal-700 hover:text-teal-800 font-semibold text-[11px] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_1px_1px_3px_#d1d9e6] transition-all"
-              >
-                Máy kéo Yanmar EF494T (B2B)
-              </Link>
+            {/* QUICK SELECTION PILLS */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+              {quickCategories.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.name}
+                    type="button"
+                    onClick={() => {
+                      setQuery(item.query);
+                      router.push(`/so-gia?q=${encodeURIComponent(item.query)}`);
+                    }}
+                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#eef2f7] text-slate-600 hover:text-amber-600 font-bold text-[11px] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_1px_1px_3px_#d1d9e6] transition-all"
+                  >
+                    <Icon className="w-3.5 h-3.5 text-amber-500" />
+                    <span>{item.name}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      {/* DUAL PILLARS ARCHITECTURE */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-10">
-          <span className="text-xs font-bold text-amber-600 uppercase tracking-widest block mb-1">
-            KIẾN TRÚC HAI PHÂN HỆ ĐỘC LẬP
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-800">
-            Giải Pháp Toàn Diện Cho Người Tiêu Dùng &amp; Thẩm Định Viên
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* PILLAR 1: SO GIA THONG MINH */}
-          <div className="bg-[#eef2f7] rounded-[28px] p-8 shadow-[8px_8px_20px_#d1d9e6,-8px_-8px_20px_#ffffff] border border-white/60 flex flex-col justify-between space-y-6">
-            <div className="space-y-5">
-              <div className="flex items-center space-x-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-[#eef2f7] shadow-[4px_4px_9px_#d1d9e6,-4px_-4px_9px_#ffffff] flex items-center justify-center text-amber-500 font-bold">
-                  <Search className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-600 block">
-                    Phân Hệ Hàng Hóa &amp; Người Dùng
-                  </span>
-                  <h3 className="text-xl font-black text-slate-800">
-                    So Giá Thông Minh &amp; Bóc Tách Giá Ảo
-                  </h3>
-                </div>
+      {/* 3 CORE PILLARS SECTION - GỌN NHẸ & THÔNG THOÁNG */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* PILLAR 1: TÌM KIẾM NGUỒN */}
+          <div className="bg-[#eef2f7] rounded-[24px] p-6 sm:p-7 shadow-[6px_6px_16px_#d1d9e6,-6px_-6px_16px_#ffffff] border border-white/60 flex flex-col justify-between space-y-5">
+            <div className="space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] flex items-center justify-center text-amber-500">
+                <Search className="w-6 h-6" />
               </div>
-
-              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                Đồng bộ tự động 5 đến 7 nguồn hàng hóa: Kho sỉ cấp 1, Nhà phân phối độc quyền, Mall chính hãng và gian hàng bán lẻ.
-                Hiển thị từng dòng sinh động kèm âm thanh thông báo "tính ting", bảo vệ Top 3 nguồn sỉ rẻ nhất cho thành viên.
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 block">
+                NGHIỆP VỤ 1
+              </span>
+              <h2 className="text-lg font-black text-slate-800">
+                Tìm Kiếm Nguồn
+              </h2>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Đồng bộ 5 - 7 nguồn cung ứng thực tế từ tổng kho sỉ, đại lý ủy quyền và sàn uy tín. Bóc tách bẫy giá ảo và cấp mã băm SHA-256.
               </p>
-
-              <ul className="text-xs space-y-2.5 text-slate-600 font-medium">
-                <li className="flex items-center">
-                  <CheckCircle2 className="w-4 h-4 mr-2 text-emerald-600 shrink-0" />
-                  Đồng bộ đồng thời 5 đến 7 nguồn cung ứng phân cấp.
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle2 className="w-4 h-4 mr-2 text-emerald-600 shrink-0" />
-                  Biểu đồ lịch sử giá 90 ngày phát hiện chiêu trò nâng giá trước sale.
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle2 className="w-4 h-4 mr-2 text-emerald-600 shrink-0" />
-                  Âm thanh "tính ting" thông báo khi mỗi dòng sản phẩm xuất hiện.
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle2 className="w-4 h-4 mr-2 text-emerald-600 shrink-0" />
-                  Mở khóa độc quyền Top 3 nguồn hàng sỉ khi đăng nhập.
-                </li>
-              </ul>
             </div>
 
-            <div className="pt-4 border-t border-[#d1d9e6]/50">
-              <Link
-                href="/so-gia"
-                className="w-full inline-flex items-center justify-center py-3.5 px-6 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[4px_4px_10px_rgba(245,158,11,0.4),-4px_-4px_10px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all"
-              >
-                Mở Phân Hệ So Giá Ngay <ArrowRight className="w-4 h-4 ml-2" />
-              </Link>
-            </div>
+            <Link
+              href="/so-gia"
+              className="w-full inline-flex items-center justify-center py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_7px_rgba(245,158,11,0.4),-3px_-3px_7px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all"
+            >
+              Mở Tìm Kiếm Nguồn <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+            </Link>
           </div>
 
-          {/* PILLAR 2: THAM DINH GIA B2B */}
-          <div className="bg-[#eef2f7] rounded-[28px] p-8 shadow-[8px_8px_20px_#d1d9e6,-8px_-8px_20px_#ffffff] border border-white/60 flex flex-col justify-between space-y-6">
-            <div className="space-y-5">
-              <div className="flex items-center space-x-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-[#eef2f7] shadow-[4px_4px_9px_#d1d9e6,-4px_-4px_9px_#ffffff] flex items-center justify-center text-teal-600 font-bold">
-                  <ShieldCheck className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-teal-600 block">
-                    Phân Hệ Doanh Nghiệp &amp; Ngân Hàng
-                  </span>
-                  <h3 className="text-xl font-black text-slate-800">
-                    Dữ Liệu Thẩm Định Giá Chuẩn Tiêu Chuẩn 08
-                  </h3>
-                </div>
+          {/* PILLAR 2: PHÂN HỆ NGƯỜI DÙNG */}
+          <div className="bg-[#eef2f7] rounded-[24px] p-6 sm:p-7 shadow-[6px_6px_16px_#d1d9e6,-6px_-6px_16px_#ffffff] border border-white/60 flex flex-col justify-between space-y-5">
+            <div className="space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] flex items-center justify-center text-amber-600">
+                <Bookmark className="w-6 h-6" />
               </div>
-
-              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                Tạo lập bộ hồ sơ tài sản so sánh có dấu vết kiểm toán hoàn chỉnh đáp ứng Tiêu chuẩn Thẩm định giá Việt Nam số 08.
-                Mỗi tài sản so sánh đều bảo lưu ảnh chụp màn hình gốc, tem thời gian TSA và mã băm SHA-256 bất biến.
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 block">
+                NGHIỆP VỤ 2
+              </span>
+              <h2 className="text-lg font-black text-slate-800">
+                Phân Hệ Người Dùng
+              </h2>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Quản lý danh mục nguồn tin cậy đã lưu, cảnh báo giảm giá tự động, đăng ký/đăng nhập nhanh gọn qua mã OTP Gmail 6 số.
               </p>
-
-              <ul className="text-xs space-y-2.5 text-slate-600 font-medium">
-                <li className="flex items-center">
-                  <CheckCircle2 className="w-4 h-4 mr-2 text-teal-600 shrink-0" />
-                  Đầy đủ tối thiểu 03 tài sản so sánh từ các pháp nhân uy tín.
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle2 className="w-4 h-4 mr-2 text-teal-600 shrink-0" />
-                  Mã băm mật mã SHA-256 chống chỉnh sửa trên WORM Storage.
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle2 className="w-4 h-4 mr-2 text-teal-600 shrink-0" />
-                  Thanh toán 150.000 VNĐ qua VietQR SePAY tự động mở khóa tức thì.
-                </li>
-                <li className="flex items-center">
-                  <CheckCircle2 className="w-4 h-4 mr-2 text-teal-600 shrink-0" />
-                  Tự động phát hành Hóa đơn điện tử VAT (thuế suất GTGT 0%).
-                </li>
-              </ul>
             </div>
 
-            <div className="pt-4 border-t border-[#d1d9e6]/50">
-              <Link
-                href="/tai-san-so-sanh/nong-co/EF494T"
-                className="w-full inline-flex items-center justify-center py-3.5 px-6 rounded-xl font-bold text-xs uppercase tracking-wider text-slate-700 bg-[#eef2f7] shadow-[4px_4px_10px_#d1d9e6,-4px_-4px_10px_#ffffff] hover:text-amber-600 active:shadow-[inset_2px_2px_4px_#d1d9e6] transition-all"
-              >
-                Xem Hồ Sơ Mẫu Yanmar EF494T <ArrowRight className="w-4 h-4 ml-2" />
-              </Link>
-            </div>
+            <Link
+              href="/saved-sources"
+              className="w-full inline-flex items-center justify-center py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-slate-700 bg-[#eef2f7] shadow-[3px_3px_7px_#d1d9e6,-3px_-3px_7px_#ffffff] hover:text-amber-600 active:shadow-[inset_2px_2px_4px_#d1d9e6] transition-all"
+            >
+              Xem Nguồn Đã Lưu <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+            </Link>
           </div>
-        </div>
-      </section>
 
-      {/* TRUST & COMPLIANCE METRICS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#eef2f7] rounded-[28px] p-8 shadow-[8px_8px_20px_#d1d9e6,-8px_-8px_20px_#ffffff] border border-white/60">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center sm:text-left">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] flex items-center justify-center text-amber-500 mb-3">
-                <Layers className="w-5 h-5" />
+          {/* PILLAR 3: PHÂN HỆ THẨM ĐỊNH GIÁ */}
+          <div className="bg-[#eef2f7] rounded-[24px] p-6 sm:p-7 shadow-[6px_6px_16px_#d1d9e6,-6px_-6px_16px_#ffffff] border border-white/60 flex flex-col justify-between space-y-5">
+            <div className="space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] flex items-center justify-center text-teal-600">
+                <ShieldCheck className="w-6 h-6" />
               </div>
-              <h4 className="text-sm font-bold text-slate-800">5 - 7 Nguồn Đồng Bộ</h4>
-              <p className="text-xs text-slate-500">
-                Đối chiếu từ Kho sỉ, Mall cho tới các gian hàng bán lẻ toàn quốc.
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-teal-600 block">
+                NGHIỆP VỤ 3
+              </span>
+              <h2 className="text-lg font-black text-slate-800">
+                Phân Hệ Thẩm Định Giá
+              </h2>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Tạo lập bộ hồ sơ tài sản so sánh chuẩn Tiêu chuẩn Thẩm định giá Việt Nam số 08. Bảo lưu ảnh gốc WORM và tích hợp VietQR tự động.
               </p>
             </div>
 
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] flex items-center justify-center text-teal-600 mb-3">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <h4 className="text-sm font-bold text-slate-800">Chuẩn Tiêu Chuẩn 08</h4>
-              <p className="text-xs text-slate-500">
-                Thỏa mãn điều kiện chứng lý so sánh giá phục vụ kiểm toán và thẩm định.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] flex items-center justify-center text-emerald-600 mb-3">
-                <QrCode className="w-5 h-5" />
-              </div>
-              <h4 className="text-sm font-bold text-slate-800">VietQR Tự Động &lt; 2s</h4>
-              <p className="text-xs text-slate-500">
-                Xử lý webhook thanh toán tức thời, tự động xuất file và hóa đơn điện tử.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] flex items-center justify-center text-blue-600 mb-3">
-                <Award className="w-5 h-5" />
-              </div>
-              <h4 className="text-sm font-bold text-slate-800">Mã Ngành 6311 - Thuế 0%</h4>
-              <p className="text-xs text-slate-500">
-                Dịch vụ cổng dữ liệu và phần mềm hưởng chính sách thuế suất ưu đãi 0%.
-              </p>
-            </div>
+            <Link
+              href="/tai-san-so-sanh/nong-co/EF494T"
+              className="w-full inline-flex items-center justify-center py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-slate-700 bg-[#eef2f7] shadow-[3px_3px_7px_#d1d9e6,-3px_-3px_7px_#ffffff] hover:text-amber-600 active:shadow-[inset_2px_2px_4px_#d1d9e6] transition-all"
+            >
+              Hồ Sơ Thẩm Định B2B <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+            </Link>
           </div>
         </div>
       </section>

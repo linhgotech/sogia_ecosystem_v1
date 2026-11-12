@@ -133,6 +133,33 @@ describe('INFORMATION ETHICS, TRUTH ENGINE, MULTI-INDUSTRY & OTP FEATURES', () =
       expect(data.comparativeProducts[1].isLocked).toBe(true);
       expect(data.comparativeProducts[2].isLocked).toBe(true);
     });
+
+    it('Strictly rejects gibberish or nonsense queries without generating dummy products', async () => {
+      const res = await request(app)
+        .post('/api/v1/so-gia/compare')
+        .send({ query: 'asdfghjkl123' });
+
+      expect(res.status).toBe(200);
+      const data = res.body.data;
+      expect(data.found).toBe(false);
+      expect(data.verified).toBe(false);
+      expect(data.comparativeProducts.length).toBe(0);
+      expect(data.unverifiedReason).toBeDefined();
+      expect(data.suggestedQueries.length).toBeGreaterThan(0);
+    });
+
+    it('Strictly rejects untrusted unverified URLs without hallucination', async () => {
+      const res = await request(app)
+        .post('/api/v1/so-gia/compare')
+        .send({ query: 'https://scam-fake-domain.xyz/item-test' });
+
+      expect(res.status).toBe(200);
+      const data = res.body.data;
+      expect(data.found).toBe(false);
+      expect(data.verified).toBe(false);
+      expect(data.comparativeProducts.length).toBe(0);
+      expect(data.unverifiedReason).toContain('không thuộc danh bạ nguồn uy tín toàn quốc');
+    });
   });
 
   describe('4. User Saved Sources & Watchlist', () => {

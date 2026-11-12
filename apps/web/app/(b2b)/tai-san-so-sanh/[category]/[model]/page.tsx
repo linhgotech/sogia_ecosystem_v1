@@ -77,9 +77,12 @@ export default function AssetDetailPage() {
         <header className="bg-[#eef2f7] rounded-[24px] p-6 sm:p-8 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#eef2f7] text-amber-600 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]">
+                <ShieldCheck className="w-4 h-4 mr-1 text-amber-500" />
+                NGHIỆP VỤ 3 • PHÂN HỆ THẨM ĐỊNH GIÁ
+              </span>
               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#eef2f7] text-teal-700 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]">
-                <ShieldCheck className="w-4 h-4 mr-1 text-teal-600" />
-                Đạt Chuẩn Tiêu Chuẩn Thẩm Định Giá VN Số 08
+                Tiêu Chuẩn Thẩm Định Giá VN Số 08
               </span>
               <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono bg-[#eef2f7] text-slate-600 shadow-[2px_2px_4px_#d1d9e6,-2px_-2px_4px_#ffffff]">
                 <Lock className="w-3 h-3 mr-1 text-amber-500" />

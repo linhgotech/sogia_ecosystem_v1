@@ -261,6 +261,11 @@ export interface SoGiaComparisonResult {
     hallucinationFreeVerified: boolean;
     auditProvenanceChainHash: string;
   };
+  // Trạng thái kiểm chứng nguồn uy tín toàn quốc
+  verified?: boolean;
+  found?: boolean;
+  unverifiedReason?: string;
+  suggestedQueries?: string[];
 }
 
 export interface SoGiaScanLog {
