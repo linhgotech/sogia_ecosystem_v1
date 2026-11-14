@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
-import { authService } from '../services/auth.service';
+import { authService, AuthAttemptError } from '../services/auth.service';
+import { otpService } from '../services/otp.service';
 
 export class AuthController {
   /**
@@ -25,13 +26,32 @@ export class AuthController {
   }
 
   /**
+   * Sinh thử thách CAPTCHA SVG bảo vệ đăng nhập
+   * GET /api/v1/auth/captcha
+   */
+  async getCaptcha(req: Request, res: Response): Promise<void> {
+    try {
+      const captcha = authService.generateCaptcha();
+      res.status(200).json({
+        status: 'success',
+        data: captcha
+      });
+    } catch (err: any) {
+      res.status(500).json({
+        status: 'error',
+        message: err.message || 'Không thể tạo mã CAPTCHA.'
+      });
+    }
+  }
+
+  /**
    * Đăng nhập
    * POST /api/v1/auth/login
    */
   async login(req: Request, res: Response): Promise<void> {
     try {
-      const { email, password } = req.body;
-      const result = authService.login(email, password);
+      const { email, password, captchaToken, captchaAnswer } = req.body;
+      const result = authService.login(email, password, { captchaToken, captchaAnswer });
 
       res.status(200).json({
         status: 'success',
@@ -39,9 +59,97 @@ export class AuthController {
         data: result
       });
     } catch (err: any) {
+      if (err instanceof AuthAttemptError) {
+        res.status(err.statusCode).json({
+          status: 'error',
+          message: err.message,
+          code: err.code,
+          failedAttempts: err.failedAttempts,
+          lockedRemainingSeconds: err.lockedRemainingSeconds,
+          requiresCaptcha: err.requiresCaptcha
+        });
+        return;
+      }
+
       res.status(401).json({
         status: 'error',
         message: err.message || 'Email hoặc mật khẩu không chính xác.'
+      });
+    }
+  }
+
+  /**
+   * Quên mật khẩu Bước 1: Kiểm tra email tồn tại & gửi mã OTP về email
+   * POST /api/v1/auth/forgot-password/request-otp
+   */
+  async requestForgotPasswordOtp(req: Request, res: Response): Promise<void> {
+    try {
+      const { email } = req.body;
+      const result = otpService.requestOtp(email, 'PASSWORD_RESET');
+
+      res.status(200).json({
+        status: 'success',
+        message: result.message,
+        previewOtp: result.previewOtp
+      });
+    } catch (err: any) {
+      res.status(400).json({
+        status: 'error',
+        message: err.message || 'Không thể gửi mã OTP đặt lại mật khẩu.'
+      });
+    }
+  }
+
+  /**
+   * Quên mật khẩu Bước 2: Xác thực OTP & cấp resetToken tạo mật khẩu mới
+   * POST /api/v1/auth/forgot-password/verify-otp
+   */
+  async verifyForgotPasswordOtp(req: Request, res: Response): Promise<void> {
+    try {
+      const { email, otp } = req.body;
+      const user = otpService.verifyPasswordResetOtp(email, otp);
+      const resetToken = authService.issuePasswordResetToken(user);
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Xác thực mã OTP thành công. Vui lòng tạo mật khẩu mới.',
+        data: {
+          email: user.email,
+          resetToken
+        }
+      });
+    } catch (err: any) {
+      res.status(400).json({
+        status: 'error',
+        message: err.message || 'Mã OTP không chính xác hoặc đã hết hạn.'
+      });
+    }
+  }
+
+  /**
+   * Quên mật khẩu Bước 3: Lưu mật khẩu mới
+   * POST /api/v1/auth/forgot-password/reset
+   */
+  async resetForgotPassword(req: Request, res: Response): Promise<void> {
+    try {
+      const { email, resetToken, otp, newPassword } = req.body;
+
+      let validResetToken = resetToken;
+      if (!validResetToken && otp) {
+        const user = otpService.verifyPasswordResetOtp(email, otp);
+        validResetToken = authService.issuePasswordResetToken(user);
+      }
+
+      authService.resetPasswordWithToken(email, validResetToken, newPassword);
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Đặt lại mật khẩu mới thành công. Vui lòng đăng nhập lại bằng mật khẩu mới.'
+      });
+    } catch (err: any) {
+      res.status(400).json({
+        status: 'error',
+        message: err.message || 'Không thể đặt lại mật khẩu mới.'
       });
     }
   }

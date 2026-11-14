@@ -54,10 +54,14 @@ export function createApp(): Application {
   });
 
   // -------------------------------------------------------------
-  // MODULE 1: AUTHENTICATION (Đăng nhập / Đăng ký)
+  // MODULE 1: AUTHENTICATION (Đăng nhập / Đăng ký / CAPTCHA / Quên MK OTP)
   // -------------------------------------------------------------
   app.post('/api/v1/auth/register', (req, res) => authController.register(req, res));
+  app.get('/api/v1/auth/captcha', (req, res) => authController.getCaptcha(req, res));
   app.post('/api/v1/auth/login', (req, res) => authController.login(req, res));
+  app.post('/api/v1/auth/forgot-password/request-otp', (req, res) => authController.requestForgotPasswordOtp(req, res));
+  app.post('/api/v1/auth/forgot-password/verify-otp', (req, res) => authController.verifyForgotPasswordOtp(req, res));
+  app.post('/api/v1/auth/forgot-password/reset', (req, res) => authController.resetForgotPassword(req, res));
   app.get('/api/v1/auth/me', (req, res) => authController.me(req, res));
 
   // -------------------------------------------------------------
@@ -121,6 +125,7 @@ export function createApp(): Application {
   // -------------------------------------------------------------
   app.post('/api/v1/user/saved-sources', (req, res) => savedSourceController.saveSource(req, res));
   app.get('/api/v1/user/saved-sources', (req, res) => savedSourceController.getMySavedSources(req, res));
+  app.post('/api/v1/user/saved-sources/bulk-delete', (req, res) => savedSourceController.bulkDeleteSavedSources(req, res));
   app.delete('/api/v1/user/saved-sources/:id', (req, res) => savedSourceController.deleteSavedSource(req, res));
 
   // -------------------------------------------------------------

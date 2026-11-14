@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { adminService } from '../services/admin.service';
 import { authService } from '../services/auth.service';
+import { paginateList } from '../utils/pagination';
 
 export class AdminController {
   private checkAdmin(req: Request): boolean {
@@ -40,7 +41,8 @@ export class AdminController {
       }
 
       const users = adminService.getUsers();
-      res.status(200).json({ status: 'success', data: { users } });
+      const { items, pagination } = paginateList(users, req.query.page, req.query.limit);
+      res.status(200).json({ status: 'success', data: { users: items, pagination } });
     } catch (err: any) {
       res.status(500).json({ status: 'error', message: err.message });
     }
@@ -79,7 +81,8 @@ export class AdminController {
       }
 
       const scans = adminService.getScanLogs();
-      res.status(200).json({ status: 'success', data: { scans } });
+      const { items, pagination } = paginateList(scans, req.query.page, req.query.limit);
+      res.status(200).json({ status: 'success', data: { scans: items, pagination } });
     } catch (err: any) {
       res.status(500).json({ status: 'error', message: err.message });
     }
@@ -96,7 +99,8 @@ export class AdminController {
       }
 
       const orders = adminService.getOrders();
-      res.status(200).json({ status: 'success', data: { orders } });
+      const { items, pagination } = paginateList(orders, req.query.page, req.query.limit);
+      res.status(200).json({ status: 'success', data: { orders: items, pagination } });
     } catch (err: any) {
       res.status(500).json({ status: 'error', message: err.message });
     }

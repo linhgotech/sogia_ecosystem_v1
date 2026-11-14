@@ -184,11 +184,18 @@ export interface UserOtpItem {
   email: string;
   user_id?: string;
   otp_code: string;
-  purpose: 'LOGIN' | 'REGISTER' | 'SAVE_SOURCE';
+  purpose: 'LOGIN' | 'REGISTER' | 'SAVE_SOURCE' | 'PASSWORD_RESET';
   expires_at: string;
   is_used: boolean;
   attempts_count: number;
   created_at: string;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
 }
 
 // -------------------------------------------------------------

@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { ShieldCheck, Download, CheckCircle2, ChevronRight, FileText, QrCode, Lock } from 'lucide-react';
 import { ComparableCard } from '@/components/b2b/ComparableCard';
 import { VietQRModal } from '@/components/common/VietQRModal';
+import PaginationBar from '@/components/common/PaginationBar';
 
 export default function AssetDetailPage() {
   const params = useParams();
@@ -15,6 +16,8 @@ export default function AssetDetailPage() {
   const [asset, setAsset] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [evidencePage, setEvidencePage] = useState(1);
+  const [evidencePageSize, setEvidencePageSize] = useState(3);
 
   useEffect(() => {
     async function fetchAsset() {
@@ -149,7 +152,7 @@ export default function AssetDetailPage() {
           <div className="flex justify-between items-center">
             <h2 className="text-lg font-black text-slate-800 flex items-center">
               <QrCode className="w-5 h-5 mr-2 text-amber-500" />
-              03 Bằng Chứng Tài Sản So Sánh Thu Thập Độc Lập
+              {String(asset.evidences.length).padStart(2, '0')} Bằng Chứng Tài Sản So Sánh Thu Thập Độc Lập
             </h2>
             <span className="text-xs text-slate-500">
               Độ tương đồng kỹ thuật: <strong className="text-emerald-700 font-mono">≥ 95%</strong>
@@ -157,10 +160,28 @@ export default function AssetDetailPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {asset.evidences.map((item: any, idx: number) => (
-              <ComparableCard key={item.id} evidence={item} index={idx + 1} />
-            ))}
+            {asset.evidences
+              .slice((evidencePage - 1) * evidencePageSize, evidencePage * evidencePageSize)
+              .map((item: any, idx: number) => (
+                <ComparableCard
+                  key={item.id}
+                  evidence={item}
+                  index={(evidencePage - 1) * evidencePageSize + idx + 1}
+                />
+              ))}
           </div>
+
+          <PaginationBar
+            currentPage={evidencePage}
+            pageSize={evidencePageSize}
+            totalItems={asset.evidences.length}
+            pageSizeOptions={[3, 6, 12]}
+            onPageChange={setEvidencePage}
+            onPageSizeChange={(size) => {
+              setEvidencePageSize(size);
+              setEvidencePage(1);
+            }}
+          />
         </section>
 
         {/* LEGAL COMPLIANCE FOOTNOTE */}

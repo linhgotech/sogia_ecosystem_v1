@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { savedSourceService } from '../services/saved-source.service';
 import { authService } from '../services/auth.service';
+import { paginateList } from '../utils/pagination';
 
 export class SavedSourceController {
   private getUserIdFromAuth(req: Request): string | null {
@@ -85,9 +86,10 @@ export class SavedSourceController {
       }
 
       const list = savedSourceService.getSavedSourcesByUser(userId);
+      const { items, pagination } = paginateList(list, req.query.page, req.query.limit);
       res.status(200).json({
         status: 'success',
-        data: { savedSources: list }
+        data: { savedSources: items, pagination }
       });
     } catch (err: any) {
       res.status(500).json({ status: 'error', message: err.message });
@@ -110,6 +112,34 @@ export class SavedSourceController {
       }
 
       res.status(200).json({ status: 'success', message: 'Đã xóa nguồn khỏi danh mục theo dõi.' });
+    } catch (err: any) {
+      res.status(400).json({ status: 'error', message: err.message });
+    }
+  }
+
+  async bulkDeleteSavedSources(req: Request, res: Response): Promise<void> {
+    try {
+      const userId = this.getUserIdFromAuth(req);
+      if (!userId) {
+        res.status(401).json({ status: 'error', message: 'Yêu cầu đăng nhập.' });
+        return;
+      }
+
+      const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [];
+      if (ids.length === 0) {
+        res.status(400).json({ status: 'error', message: 'Vui lòng chọn ít nhất một nguồn để xóa.' });
+        return;
+      }
+
+      const deletedIds = savedSourceService.bulkDeleteSavedSources(userId, ids);
+      res.status(200).json({
+        status: 'success',
+        message: `Đã xóa ${deletedIds.length} nguồn khỏi danh mục theo dõi.`,
+        data: {
+          deletedCount: deletedIds.length,
+          deletedIds
+        }
+      });
     } catch (err: any) {
       res.status(400).json({ status: 'error', message: err.message });
     }

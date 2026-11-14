@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { affiliateService } from '../services/affiliate.service';
 import { authService } from '../services/auth.service';
+import { paginateList } from '../utils/pagination';
 
 export class AffiliateController {
   private checkAdmin(req: Request): boolean {
@@ -15,7 +16,8 @@ export class AffiliateController {
   async getAllConfigs(req: Request, res: Response): Promise<void> {
     try {
       const configs = affiliateService.getAllConfigs();
-      res.status(200).json({ status: 'success', data: { configs } });
+      const { items, pagination } = paginateList(configs, req.query.page, req.query.limit);
+      res.status(200).json({ status: 'success', data: { configs: items, pagination } });
     } catch (err: any) {
       res.status(500).json({ status: 'error', message: err.message });
     }

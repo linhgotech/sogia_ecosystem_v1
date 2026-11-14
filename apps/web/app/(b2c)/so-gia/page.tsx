@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { playChimeSound, isSoundEnabled } from '@/lib/audio-chime';
 import { ProofOfTruthModal } from '@/components/common/ProofOfTruthModal';
 import { OtpModal } from '@/components/common/OtpModal';
+import PaginationBar from '@/components/common/PaginationBar';
 import {
   Search,
   AlertTriangle,
@@ -36,6 +37,20 @@ import {
   Check
 } from 'lucide-react';
 
+function formatCompactPrice(price: number): string {
+  const value = Number(price) || 0;
+  if (value >= 1_000_000_000) {
+    return `${(value / 1_000_000_000).toFixed(2).replace(/\.?0+$/, '')} tỷ`;
+  }
+  if (value >= 1_000_000) {
+    return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, '')} tr`;
+  }
+  if (value >= 1_000) {
+    return `${Math.round(value / 1_000)}k`;
+  }
+  return `${value}đ`;
+}
+
 function SoGiaContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -62,6 +77,10 @@ function SoGiaContent() {
   const [showOtpModal, setShowOtpModal] = useState<boolean>(false);
   const [pendingSaveItem, setPendingSaveItem] = useState<any | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [productsPage, setProductsPage] = useState<number>(1);
+  const [productsPageSize, setProductsPageSize] = useState<number>(5);
+  const [hoveredBarIndex, setHoveredBarIndex] = useState<number | null>(null);
+  const revealIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://sogia-ecosystem-api.onrender.com';
 
@@ -152,10 +171,20 @@ function SoGiaContent() {
     }
   }, [initialQuery, isAuthenticated]);
 
+  useEffect(() => {
+    return () => {
+      if (revealIntervalRef.current) {
+        clearInterval(revealIntervalRef.current);
+      }
+    };
+  }, []);
+
   const handleSearch = async (searchTerm: string) => {
     if (!searchTerm.trim()) return;
     setLoading(true);
     setVisibleCount(0);
+    setProductsPage(1);
+    setHoveredBarIndex(null);
 
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -204,11 +233,15 @@ function SoGiaContent() {
    * Hiệu ứng xuất hiện từng dòng đồng bộ kèm âm thanh "tính ting"
    */
   const startStaggeredReveal = (products: any[]) => {
+    if (revealIntervalRef.current) {
+      clearInterval(revealIntervalRef.current);
+      revealIntervalRef.current = null;
+    }
     setVisibleCount(0);
     const total = products.length;
     let current = 0;
 
-    const interval = setInterval(() => {
+    revealIntervalRef.current = setInterval(() => {
       current++;
       setVisibleCount(current);
 
@@ -217,7 +250,10 @@ function SoGiaContent() {
       }
 
       if (current >= total) {
-        clearInterval(interval);
+        if (revealIntervalRef.current) {
+          clearInterval(revealIntervalRef.current);
+          revealIntervalRef.current = null;
+        }
       }
     }, 280);
   };
@@ -470,11 +506,19 @@ function SoGiaContent() {
 
             {/* PRODUCT ROWS */}
             <div className="space-y-3.5">
-              {result.comparativeProducts.map((item: any, index: number) => {
-                const isVisible = index < visibleCount;
-                if (!isVisible) return null;
+              {(() => {
+                const allProducts = result.comparativeProducts || [];
+                const totalPages = Math.max(1, Math.ceil(allProducts.length / productsPageSize));
+                const safePage = Math.min(productsPage, totalPages);
+                const startIndex = (safePage - 1) * productsPageSize;
+                const pagedProducts = allProducts.slice(startIndex, startIndex + productsPageSize);
 
-                const isLocked = item.isLocked;
+                return pagedProducts.map((item: any, localIdx: number) => {
+                  const index = startIndex + localIdx;
+                  const isVisible = safePage > 1 || index < visibleCount;
+                  if (!isVisible) return null;
+
+                  const isLocked = item.isLocked;
 
                 return (
                   <div
@@ -694,73 +738,266 @@ function SoGiaContent() {
                       </div>
                     )}
                   </div>
-                );
-              })}
+                  );
+                });
+              })()}
             </div>
+
+            <PaginationBar
+              currentPage={Math.min(
+                productsPage,
+                Math.max(1, Math.ceil((result.comparativeProducts?.length || 0) / productsPageSize))
+              )}
+              pageSize={productsPageSize}
+              totalItems={result.comparativeProducts?.length || 0}
+              pageSizeOptions={[3, 5, 10, 20]}
+              onPageChange={(page) => setProductsPage(page)}
+              onPageSizeChange={(size) => {
+                setProductsPageSize(size);
+                setProductsPage(1);
+              }}
+              labelPrefix="Hiển thị"
+              labelSuffix="nguồn / trang"
+            />
           </div>
 
           {/* 90-DAY PRICE HISTORY TIMELINE */}
-          <div className="bg-[#eef2f7] rounded-[24px] p-6 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50 space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-              <div>
-                <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">
-                  Biến Động Lịch Sử Giá 90 Ngày
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Dữ liệu ghi nhận biến động giá theo chu kỳ 10 ngày để phát hiện hiện tượng đội giá
-                </p>
-              </div>
-
-              <div className="flex items-center space-x-3 text-xs font-mono">
-                <span className="text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                  Đáy: {Number(result.lowestPrice90Days).toLocaleString('vi-VN')} đ
-                </span>
-                <span className="text-rose-700 font-bold bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">
-                  Đỉnh: {Number(result.highestPrice90Days).toLocaleString('vi-VN')} đ
-                </span>
-              </div>
-            </div>
-
-            {/* BARS */}
-            <div className="grid grid-cols-5 sm:grid-cols-10 gap-2 text-center text-[10px] pt-3">
-              {result.priceHistory.map((item: any) => {
-                const heightPercent = Math.max(
-                  25,
-                  Math.round(
-                    ((item.price - result.lowestPrice90Days) /
-                      (result.highestPrice90Days - result.lowestPrice90Days || 1)) *
-                      100
+          {(() => {
+            const history = result.priceHistory || [];
+            const avgPrice90Days =
+              history.length > 0
+                ? Math.round(
+                    history.reduce((sum: number, p: any) => sum + Number(p.price || 0), 0) / history.length
                   )
-                );
-                const isPeak = item.price === result.highestPrice90Days;
-                const isValley = item.price === result.lowestPrice90Days;
+                : 0;
+            const lowPrice = Number(result.lowestPrice90Days || 0);
+            const highPrice = Number(result.highestPrice90Days || 0);
 
-                return (
-                  <div key={item.date} className="flex flex-col items-center space-y-1.5">
-                    <div className="h-28 w-full bg-[#eef2f7] rounded-xl p-1 flex items-end justify-center shadow-[inset_3px_3px_6px_#d1d9e6,inset_-3px_-3px_6px_#ffffff]">
-                      <div
-                        style={{ height: `${heightPercent}%` }}
-                        className={`w-full rounded-lg transition-all ${
-                          isPeak
-                            ? 'bg-rose-500 shadow-[2px_2px_6px_rgba(239,68,68,0.5)]'
-                            : isValley
-                            ? 'bg-emerald-500 shadow-[2px_2px_6px_rgba(16,185,129,0.5)]'
-                            : 'bg-amber-400 shadow-[2px_2px_6px_rgba(245,158,11,0.4)]'
-                        }`}
-                        title={`${item.date}: ${Number(item.price).toLocaleString('vi-VN')} đ`}
-                      />
-                    </div>
-                    <span className="font-mono text-slate-400 text-[10px] truncate w-full">
-                      {item.date.slice(5)}
+            return (
+              <div className="bg-[#eef2f7] rounded-[24px] p-6 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50 space-y-4">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                  <div>
+                    <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">
+                      Biến Động Lịch Sử Giá 90 Ngày
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Di chuột hoặc chạm vào từng cột kỳ 10 ngày để xem phân tích chênh lệch chi tiết
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+                    <span className="text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                      Đáy: {lowPrice.toLocaleString('vi-VN')} đ
                     </span>
-                    <span className="font-mono font-bold text-[10px] text-slate-700">
-                      {Math.round(item.price / 1000)}k
+                    <span className="text-slate-700 font-bold bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                      TB: {avgPrice90Days.toLocaleString('vi-VN')} đ
+                    </span>
+                    <span className="text-rose-700 font-bold bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">
+                      Đỉnh: {highPrice.toLocaleString('vi-VN')} đ
                     </span>
                   </div>
-                );
-              })}
-            </div>
-          </div>
+                </div>
+
+                {/* BARS WITH INTERACTIVE NEUMORPHIC TOOLTIP */}
+                <div className="grid grid-cols-5 sm:grid-cols-10 gap-2 text-center text-[10px] pt-3">
+                  {history.map((item: any, barIdx: number) => {
+                    const price = Number(item.price || 0);
+                    const heightPercent = Math.max(
+                      25,
+                      Math.round(((price - lowPrice) / (highPrice - lowPrice || 1)) * 100)
+                    );
+                    const isPeak = price === highPrice && highPrice > lowPrice;
+                    const isValley = price === lowPrice;
+                    const isActive = hoveredBarIndex === barIdx;
+
+                    const diffVsLow = price - lowPrice;
+                    const pctVsLow = lowPrice > 0 ? (diffVsLow / lowPrice) * 100 : 0;
+                    const diffVsAvg = price - avgPrice90Days;
+                    const pctVsAvg = avgPrice90Days > 0 ? (diffVsAvg / avgPrice90Days) * 100 : 0;
+                    const prevPrice = barIdx > 0 ? Number(history[barIdx - 1]?.price || 0) : null;
+                    const diffPrev = prevPrice !== null ? price - prevPrice : null;
+
+                    const dateParts = String(item.date || '').split('-');
+                    const formattedDate =
+                      dateParts.length === 3
+                        ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`
+                        : String(item.date || '');
+
+                    let statusLabel = 'Quanh TB';
+                    let statusStyle = 'bg-slate-100 text-slate-700 border-slate-200';
+                    if (isPeak) {
+                      statusLabel = 'Đỉnh 90 ngày';
+                      statusStyle = 'bg-rose-50 text-rose-700 border-rose-200';
+                    } else if (isValley) {
+                      statusLabel = 'Đáy tốt nhất';
+                      statusStyle = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    } else if (pctVsAvg <= -2) {
+                      statusLabel = 'Vùng giá tốt';
+                      statusStyle = 'bg-teal-50 text-teal-700 border-teal-200';
+                    } else if (pctVsAvg >= 5) {
+                      statusLabel = 'Cao hơn TB';
+                      statusStyle = 'bg-amber-50 text-amber-700 border-amber-200';
+                    }
+
+                    let alignClass = 'left-1/2 -translate-x-1/2';
+                    let arrowClass = 'left-1/2 -translate-x-1/2';
+                    if (barIdx === 0) {
+                      alignClass = 'left-0';
+                      arrowClass = 'left-4';
+                    } else if (barIdx === 1) {
+                      alignClass = 'left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0';
+                      arrowClass = 'left-1/2 -translate-x-1/2 sm:left-6 sm:translate-x-0';
+                    } else if (barIdx === 4) {
+                      alignClass = 'right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2';
+                      arrowClass = 'right-4 sm:right-auto sm:left-1/2 sm:-translate-x-1/2';
+                    } else if (barIdx === 5) {
+                      alignClass = 'left-0 sm:left-1/2 sm:-translate-x-1/2';
+                      arrowClass = 'left-4 sm:left-1/2 sm:-translate-x-1/2';
+                    } else if (barIdx === 8) {
+                      alignClass = 'left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-0';
+                      arrowClass = 'left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6';
+                    } else if (barIdx === 9) {
+                      alignClass = 'right-0';
+                      arrowClass = 'right-4';
+                    }
+
+                    return (
+                      <div
+                        key={item.date || barIdx}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Ngày ${formattedDate}: ${price.toLocaleString('vi-VN')} đồng`}
+                        onMouseEnter={() => setHoveredBarIndex(barIdx)}
+                        onMouseLeave={() => setHoveredBarIndex((prev) => (prev === barIdx ? null : prev))}
+                        onFocus={() => setHoveredBarIndex(barIdx)}
+                        onBlur={() => setHoveredBarIndex((prev) => (prev === barIdx ? null : prev))}
+                        onClick={() => setHoveredBarIndex((prev) => (prev === barIdx ? null : barIdx))}
+                        className="relative flex flex-col items-center space-y-1.5 outline-none cursor-pointer group"
+                      >
+                        {/* NEUMORPHIC FLOATING TOOLTIP */}
+                        {isActive && (
+                          <div
+                            className={`absolute bottom-full mb-2.5 z-40 w-56 sm:w-60 bg-[#eef2f7]/95 backdrop-blur-md rounded-2xl p-3.5 text-left shadow-[10px_10px_22px_rgba(163,177,198,0.65),-6px_-6px_14px_#ffffff] border border-white pointer-events-none ${alignClass}`}
+                          >
+                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-300/60">
+                              <span className="font-mono font-bold text-[11px] text-slate-600">
+                                {formattedDate}
+                              </span>
+                              <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusStyle}`}
+                              >
+                                {statusLabel}
+                              </span>
+                            </div>
+
+                            <div className="py-2">
+                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                Giá ghi nhận
+                              </p>
+                              <p className="text-base font-black text-slate-800 font-mono tracking-tight">
+                                {price.toLocaleString('vi-VN')} đ
+                              </p>
+                            </div>
+
+                            <div className="space-y-1 pt-1.5 border-t border-slate-300/60 text-[11px]">
+                              <div className="flex items-center justify-between">
+                                <span className="text-slate-500">So với đáy:</span>
+                                <span
+                                  className={`font-mono font-bold ${
+                                    diffVsLow === 0 ? 'text-emerald-600' : 'text-amber-700'
+                                  }`}
+                                >
+                                  {diffVsLow === 0
+                                    ? 'Mức thấp nhất'
+                                    : `+${pctVsLow.toFixed(1)}% (+${formatCompactPrice(diffVsLow)})`}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center justify-between">
+                                <span className="text-slate-500">So với TB 90N:</span>
+                                <span
+                                  className={`font-mono font-bold ${
+                                    diffVsAvg <= 0 ? 'text-emerald-600' : 'text-rose-600'
+                                  }`}
+                                >
+                                  {diffVsAvg === 0
+                                    ? 'Bằng TB'
+                                    : `${diffVsAvg > 0 ? '+' : ''}${pctVsAvg.toFixed(1)}% (${
+                                        diffVsAvg > 0 ? '+' : '-'
+                                      }${formatCompactPrice(Math.abs(diffVsAvg))})`}
+                                </span>
+                              </div>
+
+                              {diffPrev !== null && (
+                                <div className="flex items-center justify-between">
+                                  <span className="text-slate-500">Kỳ trước:</span>
+                                  <span
+                                    className={`font-mono font-bold ${
+                                      diffPrev < 0
+                                        ? 'text-emerald-600'
+                                        : diffPrev > 0
+                                        ? 'text-rose-600'
+                                        : 'text-slate-500'
+                                    }`}
+                                  >
+                                    {diffPrev === 0
+                                      ? 'Không đổi'
+                                      : `${diffPrev > 0 ? '▲ +' : '▼ -'}${formatCompactPrice(
+                                          Math.abs(diffPrev)
+                                        )}`}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* TOOLTIP DIAMOND ARROW */}
+                            <div
+                              className={`absolute top-full -mt-1.5 w-3 h-3 bg-[#eef2f7] border-r border-b border-white rotate-45 ${arrowClass}`}
+                            />
+                          </div>
+                        )}
+
+                        <div
+                          className={`h-28 w-full bg-[#eef2f7] rounded-xl p-1 flex items-end justify-center transition-all ${
+                            isActive
+                              ? 'shadow-[inset_3px_3px_6px_#c3cddb,inset_-3px_-3px_6px_#ffffff] ring-2 ring-amber-400/70'
+                              : 'shadow-[inset_3px_3px_6px_#d1d9e6,inset_-3px_-3px_6px_#ffffff]'
+                          }`}
+                        >
+                          <div
+                            style={{ height: `${heightPercent}%` }}
+                            className={`w-full rounded-lg transition-all duration-200 ${
+                              isActive ? 'brightness-105 scale-[1.03]' : ''
+                            } ${
+                              isPeak
+                                ? 'bg-rose-500 shadow-[2px_2px_6px_rgba(239,68,68,0.5)]'
+                                : isValley
+                                ? 'bg-emerald-500 shadow-[2px_2px_6px_rgba(16,185,129,0.5)]'
+                                : 'bg-amber-400 shadow-[2px_2px_6px_rgba(245,158,11,0.4)]'
+                            }`}
+                          />
+                        </div>
+                        <span
+                          className={`font-mono text-[10px] truncate w-full transition-colors ${
+                            isActive ? 'text-amber-600 font-bold' : 'text-slate-400'
+                          }`}
+                        >
+                          {String(item.date || '').slice(5)}
+                        </span>
+                        <span
+                          className={`font-mono font-bold text-[10px] transition-colors ${
+                            isActive ? 'text-slate-900' : 'text-slate-700'
+                          }`}
+                        >
+                          {formatCompactPrice(price)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* CROSS-LINK TO B2B VALUATION */}
           <div className="bg-[#eef2f7] rounded-2xl p-5 shadow-[5px_5px_12px_#d1d9e6,-5px_-5px_12px_#ffffff] border border-slate-300/40 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-600 gap-4">

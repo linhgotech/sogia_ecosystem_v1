@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle, Copy, Loader2, Download, ShieldCheck } from 'lucide-react';
+import { X, CheckCircle, Copy, Loader2, Download, ShieldCheck, AlertCircle } from 'lucide-react';
 
 interface VietQRModalProps {
   isOpen: boolean;
@@ -19,6 +19,7 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
   const [orderData, setOrderData] = useState<any>(null);
   const [pollInterval, setPollInterval] = useState<any>(null);
   const [copied, setCopied] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://sogia-ecosystem-api.onrender.com';
 
@@ -56,6 +57,7 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
     if (!email.trim()) return;
 
     setLoading(true);
+    setErrorMsg('');
     try {
       const res = await fetch(`${API_BASE}/api/v1/valuation/dossier-orders`, {
         method: 'POST',
@@ -72,7 +74,7 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
         setOrderData(json.data);
         setStep('QR');
       } else {
-        alert(json.message || 'Lỗi tạo đơn hàng');
+        setErrorMsg(json.message || 'Lỗi tạo đơn hàng');
       }
     } catch {
       // Demo fallback mock order
@@ -157,6 +159,12 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
             </div>
 
             <form onSubmit={handleCreateOrder} className="space-y-4">
+              {errorMsg && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Email nhận hồ sơ &amp; Hóa đơn điện tử *

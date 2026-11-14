@@ -9,10 +9,21 @@ export class OtpService {
   /**
    * Tạo mã OTP 6 số và gửi qua Gmail / Email
    */
-  requestOtp(email: string, purpose: 'LOGIN' | 'REGISTER' | 'SAVE_SOURCE'): { message: string; previewOtp?: string } {
+  requestOtp(
+    email: string,
+    purpose: 'LOGIN' | 'REGISTER' | 'SAVE_SOURCE' | 'PASSWORD_RESET'
+  ): { message: string; previewOtp?: string } {
     const cleanEmail = email.toLowerCase().trim();
-    if (!cleanEmail || !cleanEmail.includes('@')) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!cleanEmail || !emailRegex.test(cleanEmail)) {
       throw new Error('Địa chỉ email hoặc Gmail không hợp lệ.');
+    }
+
+    if (purpose === 'PASSWORD_RESET') {
+      const existingUser = storeService.findUserByEmail(cleanEmail);
+      if (!existingUser) {
+        throw new Error('Email này chưa được đăng ký trong hệ thống. Vui lòng kiểm tra lại.');
+      }
     }
 
     // Sinh mã ngẫu nhiên 6 chữ số
@@ -42,14 +53,62 @@ export class OtpService {
   }
 
   /**
+   * Kiểm tra và xác thực mã OTP dùng riêng cho luồng Quên mật khẩu (không tự tạo user mới)
+   */
+  verifyPasswordResetOtp(email: string, code: string): UserItem {
+    const cleanEmail = email.toLowerCase().trim();
+    const cleanCode = code.trim();
+    const key = `${cleanEmail}:PASSWORD_RESET`;
+
+    const record = this.otps.get(key);
+    if (!record) {
+      throw new Error('Không tìm thấy yêu cầu OTP đặt lại mật khẩu cho email này. Vui lòng gửi lại mã mới.');
+    }
+
+    if (record.is_used) {
+      throw new Error('Mã OTP này đã được sử dụng. Vui lòng yêu cầu mã mới.');
+    }
+
+    if (new Date(record.expires_at).getTime() < Date.now()) {
+      throw new Error('Mã OTP đã hết hạn sau 5 phút. Vui lòng yêu cầu mã mới.');
+    }
+
+    if (record.otp_code !== cleanCode) {
+      record.attempts_count++;
+      if (record.attempts_count >= 5) {
+        this.otps.delete(key);
+        throw new Error('Bạn đã nhập sai OTP quá 5 lần. Vui lòng gửi lại mã mới.');
+      }
+      throw new Error('Mã OTP không chính xác. Vui lòng kiểm tra lại.');
+    }
+
+    const user = storeService.findUserByEmail(cleanEmail);
+    if (!user) {
+      throw new Error('Không tìm thấy tài khoản tương ứng với email này.');
+    }
+
+    record.is_used = true;
+    this.otps.set(key, record);
+    return user;
+  }
+
+  /**
    * Xác thực mã OTP và tự động đăng nhập / tạo tài khoản người dùng
    */
   verifyOtp(
     email: string,
     code: string,
-    purpose: 'LOGIN' | 'REGISTER' | 'SAVE_SOURCE',
+    purpose: 'LOGIN' | 'REGISTER' | 'SAVE_SOURCE' | 'PASSWORD_RESET',
     fullName?: string
   ): { user: Omit<UserItem, 'password_hash' | 'salt'>; token: string } {
+    if (purpose === 'PASSWORD_RESET') {
+      const user = this.verifyPasswordResetOtp(email, code);
+      storeService.updateUserLastLogin(user.id);
+      const token = authService.generateToken(user);
+      const { password_hash, salt, ...safeUser } = user;
+      return { user: safeUser, token };
+    }
+
     const cleanEmail = email.toLowerCase().trim();
     const cleanCode = code.trim();
     const key = `${cleanEmail}:${purpose}`;

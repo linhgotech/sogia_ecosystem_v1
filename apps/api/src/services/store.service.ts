@@ -226,6 +226,23 @@ class StoreService {
     }
   }
 
+  /**
+   * Cập nhật mật khẩu mới bằng salt mới + scryptSync
+   */
+  updateUserPassword(userId: string, newPlainPassword: string): void {
+    const user = this.findUserById(userId);
+    if (!user) {
+      throw new Error('Không tìm thấy tài khoản người dùng.');
+    }
+    const newSalt = crypto.randomBytes(16).toString('hex');
+    const newHash = this.hashPassword(newPlainPassword, newSalt);
+    user.salt = newSalt;
+    user.password_hash = newHash;
+    user.is_verified = true;
+    this.users.set(user.id, user);
+    this.users.set(user.email.toLowerCase().trim(), user);
+  }
+
   getAllUsers(): UserItem[] {
     const seen = new Set<string>();
     const list: UserItem[] = [];

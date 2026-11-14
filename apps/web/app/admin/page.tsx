@@ -3,6 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
+import ConfirmModal from '@/components/common/ConfirmModal';
+import SystemToast, { ToastMessage } from '@/components/common/SystemToast';
+import PaginationBar from '@/components/common/PaginationBar';
 import {
   Users,
   ShieldCheck,
@@ -85,7 +88,7 @@ export default function AdminDashboardPage() {
     }
   ]);
 
-  const [scansList] = useState<any[]>([
+  const [scansList, setScansList] = useState<any[]>([
     {
       id: 's1',
       search_query: 'Máy hút bụi mini cầm tay 120W',
@@ -124,7 +127,7 @@ export default function AdminDashboardPage() {
     }
   ]);
 
-  const [ordersList] = useState<any[]>([
+  const [ordersList, setOrdersList] = useState<any[]>([
     {
       order_code: 'SOGIA686052',
       appraiser_email: 'thamdinh.test@thamdinhgia.vn',
@@ -252,23 +255,129 @@ export default function AdminDashboardPage() {
   });
   const [showAddModal, setShowAddModal] = useState(false);
 
+  // Toast & Confirm Modal states (thay thế hoàn toàn alert / confirm trình duyệt)
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [pendingDeleteAff, setPendingDeleteAff] = useState<{ id: string; name: string } | null>(null);
+
+  // State phân trang độc lập cho từng tab (chỉ gọi API của tab đang mở)
+  const [usersPage, setUsersPage] = useState(1);
+  const [usersLimit, setUsersLimit] = useState(5);
+  const [usersTotal, setUsersTotal] = useState<number | null>(null);
+  const [usersServerPaged, setUsersServerPaged] = useState(false);
+
+  const [scansPage, setScansPage] = useState(1);
+  const [scansLimit, setScansLimit] = useState(5);
+  const [scansTotal, setScansTotal] = useState<number | null>(null);
+  const [scansServerPaged, setScansServerPaged] = useState(false);
+
+  const [ordersPage, setOrdersPage] = useState(1);
+  const [ordersLimit, setOrdersLimit] = useState(5);
+  const [ordersTotal, setOrdersTotal] = useState<number | null>(null);
+  const [ordersServerPaged, setOrdersServerPaged] = useState(false);
+
+  const [affPage, setAffPage] = useState(1);
+  const [affLimit, setAffLimit] = useState(5);
+  const [affTotal, setAffTotal] = useState<number | null>(null);
+  const [affServerPaged, setAffServerPaged] = useState(false);
+
   const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://sogia-ecosystem-api.onrender.com';
 
+  // Tải KPI tổng quan 1 lần khi đăng nhập quyền Admin
   useEffect(() => {
-    // Tải cấu hình từ API nếu có backend
-    const fetchConfigs = async () => {
-      try {
-        const res = await fetch(`${API_BASE}/api/v1/admin/affiliate-configs`);
-        const json = await res.json();
-        if (res.ok && json.status === 'success' && json.data.configs?.length > 0) {
-          setAffiliateConfigs(json.data.configs);
+    if (!isAuthenticated || !isAdmin || !token) return;
+    const controller = new AbortController();
+    fetch(`${API_BASE}/api/v1/admin/stats`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal
+    })
+      .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
+      .then(({ ok, json }) => {
+        if (ok && json.status === 'success' && json.data) {
+          setStats((prev: any) => ({ ...prev, ...json.data }));
         }
-      } catch {
-        // Fallback demo state
-      }
-    };
-    fetchConfigs();
-  }, [API_BASE]);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [API_BASE, isAuthenticated, isAdmin, token]);
+
+  // Phân trang độc lập Tab Users: chỉ tải khi activeTab === 'users'
+  useEffect(() => {
+    if (!isAuthenticated || !isAdmin || !token || activeTab !== 'users') return;
+    const controller = new AbortController();
+    fetch(`${API_BASE}/api/v1/admin/users?page=${usersPage}&limit=${usersLimit}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal
+    })
+      .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
+      .then(({ ok, json }) => {
+        if (ok && json.status === 'success' && Array.isArray(json.data?.users)) {
+          setUsersList(json.data.users);
+          setUsersTotal(json.data.pagination?.total ?? json.data.users.length);
+          setUsersServerPaged(Boolean(json.data.pagination));
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [API_BASE, isAuthenticated, isAdmin, token, activeTab, usersPage, usersLimit]);
+
+  // Phân trang độc lập Tab Scans: chỉ tải khi activeTab === 'scans'
+  useEffect(() => {
+    if (!isAuthenticated || !isAdmin || !token || activeTab !== 'scans') return;
+    const controller = new AbortController();
+    fetch(`${API_BASE}/api/v1/admin/scans?page=${scansPage}&limit=${scansLimit}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal
+    })
+      .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
+      .then(({ ok, json }) => {
+        if (ok && json.status === 'success' && Array.isArray(json.data?.scans)) {
+          setScansList(json.data.scans);
+          setScansTotal(json.data.pagination?.total ?? json.data.scans.length);
+          setScansServerPaged(Boolean(json.data.pagination));
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [API_BASE, isAuthenticated, isAdmin, token, activeTab, scansPage, scansLimit]);
+
+  // Phân trang độc lập Tab Orders: chỉ tải khi activeTab === 'orders'
+  useEffect(() => {
+    if (!isAuthenticated || !isAdmin || !token || activeTab !== 'orders') return;
+    const controller = new AbortController();
+    fetch(`${API_BASE}/api/v1/admin/orders?page=${ordersPage}&limit=${ordersLimit}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal
+    })
+      .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
+      .then(({ ok, json }) => {
+        if (ok && json.status === 'success' && Array.isArray(json.data?.orders)) {
+          setOrdersList(json.data.orders);
+          setOrdersTotal(json.data.pagination?.total ?? json.data.orders.length);
+          setOrdersServerPaged(Boolean(json.data.pagination));
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [API_BASE, isAuthenticated, isAdmin, token, activeTab, ordersPage, ordersLimit]);
+
+  // Phân trang độc lập Tab Affiliate: chỉ tải khi activeTab === 'affiliate'
+  useEffect(() => {
+    if (!isAuthenticated || !isAdmin || activeTab !== 'affiliate') return;
+    const controller = new AbortController();
+    fetch(`${API_BASE}/api/v1/admin/affiliate-configs?page=${affPage}&limit=${affLimit}`, {
+      signal: controller.signal
+    })
+      .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
+      .then(({ ok, json }) => {
+        if (ok && json.status === 'success' && Array.isArray(json.data?.configs)) {
+          setAffiliateConfigs(json.data.configs);
+          setAffTotal(json.data.pagination?.total ?? json.data.configs.length);
+          setAffServerPaged(Boolean(json.data.pagination));
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [API_BASE, isAuthenticated, isAdmin, activeTab, affPage, affLimit]);
 
   const handleTestGenerateUrl = () => {
     const config = affiliateConfigs.find((c) => c.category_id === selectedAffCategory);
@@ -306,8 +415,13 @@ export default function AdminDashboardPage() {
     }
 
     setAffiliateConfigs((prev) => [item, ...prev]);
+    if (affTotal !== null) setAffTotal((prev) => (prev !== null ? prev + 1 : null));
     setShowAddModal(false);
-    alert('Đã thêm cấu hình Affiliate mới thành công!');
+    setToast({
+      type: 'success',
+      title: 'Thêm cấu hình thành công',
+      message: 'Đã thêm cấu hình mạng lưới Affiliate mới vào hệ thống.'
+    });
   };
 
   const handleToggleAffiliateActive = async (id: string) => {
@@ -332,8 +446,9 @@ export default function AdminDashboardPage() {
     );
   };
 
-  const handleDeleteAffiliateConfig = async (id: string) => {
-    if (!confirm('Bạn có chắc muốn xóa cấu hình Affiliate này?')) return;
+  const handleConfirmDeleteAffiliate = async () => {
+    if (!pendingDeleteAff) return;
+    const { id } = pendingDeleteAff;
     if (token) {
       try {
         await fetch(`${API_BASE}/api/v1/admin/affiliate-configs/${id}`, {
@@ -343,6 +458,13 @@ export default function AdminDashboardPage() {
       } catch {}
     }
     setAffiliateConfigs((prev) => prev.filter((c) => c.id !== id));
+    if (affTotal !== null) setAffTotal((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
+    setPendingDeleteAff(null);
+    setToast({
+      type: 'success',
+      title: 'Đã xóa cấu hình',
+      message: 'Đã gỡ cấu hình Affiliate đối tác khỏi danh sách.'
+    });
   };
 
   const toggleUser = (userId: string) => {
@@ -398,6 +520,18 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+      <SystemToast toast={toast} onClose={() => setToast(null)} />
+      <ConfirmModal
+        isOpen={!!pendingDeleteAff}
+        title="Xóa Cấu Hình Affiliate"
+        message={`Bạn có chắc muốn xóa cấu hình đối tác "${pendingDeleteAff?.name || ''}"?`}
+        confirmText="Xóa Cấu Hình"
+        cancelText="Hủy bỏ"
+        variant="danger"
+        onConfirm={handleConfirmDeleteAffiliate}
+        onCancel={() => setPendingDeleteAff(null)}
+      />
+
       {/* ADMIN HEADER */}
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
@@ -527,7 +661,7 @@ export default function AdminDashboardPage() {
                 Danh Sách Người Dùng &amp; Quyền Mở Khóa Kho Sỉ
               </h3>
               <span className="text-xs text-slate-500 font-mono">
-                Tổng cộng {usersList.length} tài khoản
+                Tổng cộng {usersTotal ?? usersList.length} tài khoản
               </span>
             </div>
 
@@ -544,7 +678,10 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#d1d9e6]/40">
-                  {usersList.map((u) => (
+                  {(usersServerPaged
+                    ? usersList
+                    : usersList.slice((usersPage - 1) * usersLimit, usersPage * usersLimit)
+                  ).map((u) => (
                     <tr key={u.id} className="hover:bg-white/30 transition-colors">
                       <td className="py-3.5 px-4 font-bold text-slate-800 flex items-center space-x-2">
                         <div className="w-7 h-7 rounded-full bg-[#eef2f7] shadow-[2px_2px_4px_#d1d9e6,-2px_-2px_4px_#ffffff] flex items-center justify-center text-amber-600 font-bold">
@@ -592,6 +729,18 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+
+            <PaginationBar
+              currentPage={usersPage}
+              pageSize={usersLimit}
+              totalItems={usersTotal ?? usersList.length}
+              pageSizeOptions={[5, 10, 20, 50]}
+              onPageChange={setUsersPage}
+              onPageSizeChange={(size) => {
+                setUsersLimit(size);
+                setUsersPage(1);
+              }}
+            />
           </div>
         )}
 
@@ -606,7 +755,10 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="space-y-3">
-              {scansList.map((s) => (
+              {(scansServerPaged
+                ? scansList
+                : scansList.slice((scansPage - 1) * scansLimit, scansPage * scansLimit)
+              ).map((s) => (
                 <div
                   key={s.id}
                   className="p-4 rounded-xl bg-[#eef2f7] shadow-[4px_4px_10px_#d1d9e6,-4px_-4px_10px_#ffffff] border border-white/50 flex flex-col sm:flex-row justify-between sm:items-center gap-3"
@@ -640,6 +792,18 @@ export default function AdminDashboardPage() {
                 </div>
               ))}
             </div>
+
+            <PaginationBar
+              currentPage={scansPage}
+              pageSize={scansLimit}
+              totalItems={scansTotal ?? scansList.length}
+              pageSizeOptions={[5, 10, 20, 50]}
+              onPageChange={setScansPage}
+              onPageSizeChange={(size) => {
+                setScansLimit(size);
+                setScansPage(1);
+              }}
+            />
           </div>
         )}
 
@@ -666,7 +830,10 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#d1d9e6]/40">
-                  {ordersList.map((o) => (
+                  {(ordersServerPaged
+                    ? ordersList
+                    : ordersList.slice((ordersPage - 1) * ordersLimit, ordersPage * ordersLimit)
+                  ).map((o) => (
                     <tr key={o.order_code} className="hover:bg-white/30 transition-colors">
                       <td className="py-3.5 px-4 font-mono font-bold text-amber-600">
                         {o.order_code}
@@ -693,6 +860,18 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+
+            <PaginationBar
+              currentPage={ordersPage}
+              pageSize={ordersLimit}
+              totalItems={ordersTotal ?? ordersList.length}
+              pageSizeOptions={[5, 10, 20, 50]}
+              onPageChange={setOrdersPage}
+              onPageSizeChange={(size) => {
+                setOrdersLimit(size);
+                setOrdersPage(1);
+              }}
+            />
           </div>
         )}
 
@@ -788,7 +967,10 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#d1d9e6]/40">
-                  {affiliateConfigs.map((cfg) => (
+                  {(affServerPaged
+                    ? affiliateConfigs
+                    : affiliateConfigs.slice((affPage - 1) * affLimit, affPage * affLimit)
+                  ).map((cfg) => (
                     <tr key={cfg.id} className="hover:bg-white/30 transition-colors">
                       <td className="py-3.5 px-3">
                         <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 border border-amber-300">
@@ -834,7 +1016,9 @@ export default function AdminDashboardPage() {
                       <td className="py-3.5 px-3 text-right">
                         <button
                           type="button"
-                          onClick={() => handleDeleteAffiliateConfig(cfg.id)}
+                          onClick={() =>
+                            setPendingDeleteAff({ id: cfg.id, name: cfg.platform_name })
+                          }
                           className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 bg-[#eef2f7] shadow-[2px_2px_4px_#d1d9e6,-2px_-2px_4px_#ffffff] active:shadow-[inset_1px_1px_2px_#d1d9e6]"
                           title="Xóa cấu hình"
                         >
@@ -846,6 +1030,18 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+
+            <PaginationBar
+              currentPage={affPage}
+              pageSize={affLimit}
+              totalItems={affTotal ?? affiliateConfigs.length}
+              pageSizeOptions={[5, 10, 20, 50]}
+              onPageChange={setAffPage}
+              onPageSizeChange={(size) => {
+                setAffLimit(size);
+                setAffPage(1);
+              }}
+            />
 
             {/* MODAL THÊM CẤU HÌNH AFFILIATE MỚI */}
             {showAddModal && (

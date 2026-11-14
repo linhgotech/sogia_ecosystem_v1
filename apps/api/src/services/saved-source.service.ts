@@ -118,6 +118,19 @@ export class SavedSourceService {
     return this.savedMap.delete(savedId);
   }
 
+  bulkDeleteSavedSources(userId: string, savedIds: string[]): string[] {
+    const deletedIds: string[] = [];
+    for (const savedId of savedIds) {
+      const item = this.savedMap.get(savedId);
+      if (item && item.user_id === userId) {
+        if (this.savedMap.delete(savedId)) {
+          deletedIds.push(savedId);
+        }
+      }
+    }
+    return deletedIds;
+  }
+
   getAllSavedSourcesCount(): number {
     return this.savedMap.size;
   }
