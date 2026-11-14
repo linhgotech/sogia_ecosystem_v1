@@ -7,6 +7,7 @@ import { ShieldCheck, Download, CheckCircle2, ChevronRight, FileText, QrCode, Lo
 import { ComparableCard } from '@/components/b2b/ComparableCard';
 import { VietQRModal } from '@/components/common/VietQRModal';
 import PaginationBar from '@/components/common/PaginationBar';
+import { getApiBase } from '@/lib/api';
 
 export default function AssetDetailPage() {
   const params = useParams();
@@ -23,7 +24,7 @@ export default function AssetDetailPage() {
     async function fetchAsset() {
       try {
         setLoading(true);
-        const res = await fetch(`/api/v1/valuation/assets/${encodeURIComponent(model || 'EF494T')}`);
+        const res = await fetch(`${getApiBase()}/api/v1/valuation/assets/${encodeURIComponent(model || 'EF494T')}`);
         const json = await res.json();
         if (json.status === 'success') {
           setAsset(json.data);

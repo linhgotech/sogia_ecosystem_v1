@@ -21,17 +21,20 @@ import {
   X,
   Phone,
   Mail,
-  Sparkles
+  Loader2,
+  AlertCircle
 } from 'lucide-react';
 
 export function UserNavMenu() {
   const router = useRouter();
-  const { user, isAuthenticated, isAdmin, logout, loginWithDemo, updateUser } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout, updateProfile } = useAuth();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [showEditModal, setShowEditModal] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [profileError, setProfileError] = useState('');
 
   // Form edit profile state
   const [editName, setEditName] = useState('');
@@ -80,15 +83,27 @@ export function UserNavMenu() {
     setTimeout(() => setToastMessage(null), 2500);
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editName.trim()) return;
-    updateUser({
-      full_name: editName.trim(),
-      phone: editPhone.trim()
-    });
-    setShowEditModal(false);
-    showToast('Cập nhật thông tin thành công!');
+    setProfileError('');
+    setIsSavingProfile(true);
+    try {
+      const res = await updateProfile({
+        full_name: editName.trim(),
+        phone: editPhone.trim()
+      });
+      if (res.success) {
+        setShowEditModal(false);
+        showToast(res.message || 'Cập nhật thông tin thành công!');
+      } else {
+        setProfileError(res.message || 'Không thể lưu thay đổi lên Database.');
+      }
+    } catch {
+      setProfileError('Lỗi kết nối máy chủ khi lưu hồ sơ.');
+    } finally {
+      setIsSavingProfile(false);
+    }
   };
 
   return (
@@ -268,22 +283,6 @@ export function UserNavMenu() {
                   <UserPlus className="w-3.5 h-3.5 mr-1 text-amber-500" />
                   <span>Đăng Ký Tài Khoản</span>
                 </Link>
-
-                <div className="border-t border-slate-200/60 my-1" />
-
-                {/* DEMO 1-CLICK */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    loginWithDemo('user');
-                    showToast('Đã đăng nhập tài khoản Demo');
-                  }}
-                  className="w-full flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl text-slate-500 hover:text-slate-800 text-[11px] bg-[#eef2f7] hover:shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_1px_1px_3px_#d1d9e6] transition-all"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Trải Nghiệm Nhanh (Demo 1-Click)</span>
-                </button>
               </>
             )}
           </div>
@@ -313,6 +312,13 @@ export function UserNavMenu() {
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-4 text-xs font-bold text-slate-600">
+              {profileError && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] flex items-start space-x-1.5 font-semibold">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{profileError}</span>
+                </div>
+              )}
+
               {/* HỌ VÀ TÊN */}
               <div className="space-y-1.5">
                 <label className="block text-[11px] text-slate-500">Họ và Tên</label>
@@ -361,9 +367,11 @@ export function UserNavMenu() {
               <div className="flex items-center space-x-3 pt-3">
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all"
+                  disabled={isSavingProfile}
+                  className="flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all disabled:opacity-60 flex items-center justify-center gap-1.5"
                 >
-                  Lưu Thay Đổi
+                  {isSavingProfile && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{isSavingProfile ? 'Đang Đồng Bộ...' : 'Lưu Thay Đổi'}</span>
                 </button>
                 <button
                   type="button"

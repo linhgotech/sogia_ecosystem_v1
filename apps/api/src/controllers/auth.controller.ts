@@ -10,7 +10,7 @@ export class AuthController {
   async register(req: Request, res: Response): Promise<void> {
     try {
       const { email, password, full_name, phone } = req.body;
-      const result = authService.register({ email, password, full_name, phone });
+      const result = await authService.register({ email, password, full_name, phone });
 
       res.status(201).json({
         status: 'success',
@@ -51,7 +51,7 @@ export class AuthController {
   async login(req: Request, res: Response): Promise<void> {
     try {
       const { email, password, captchaToken, captchaAnswer } = req.body;
-      const result = authService.login(email, password, { captchaToken, captchaAnswer });
+      const result = await authService.login(email, password, { captchaToken, captchaAnswer });
 
       res.status(200).json({
         status: 'success',
@@ -85,12 +85,12 @@ export class AuthController {
   async requestForgotPasswordOtp(req: Request, res: Response): Promise<void> {
     try {
       const { email } = req.body;
-      const result = otpService.requestOtp(email, 'PASSWORD_RESET');
+      const result = await otpService.requestOtp(email, 'PASSWORD_RESET');
 
       res.status(200).json({
         status: 'success',
         message: result.message,
-        previewOtp: result.previewOtp
+        ...(result.previewOtp ? { previewOtp: result.previewOtp } : {})
       });
     } catch (err: any) {
       res.status(400).json({
@@ -107,7 +107,7 @@ export class AuthController {
   async verifyForgotPasswordOtp(req: Request, res: Response): Promise<void> {
     try {
       const { email, otp } = req.body;
-      const user = otpService.verifyPasswordResetOtp(email, otp);
+      const user = await otpService.verifyPasswordResetOtp(email, otp);
       const resetToken = authService.issuePasswordResetToken(user);
 
       res.status(200).json({
@@ -136,11 +136,11 @@ export class AuthController {
 
       let validResetToken = resetToken;
       if (!validResetToken && otp) {
-        const user = otpService.verifyPasswordResetOtp(email, otp);
+        const user = await otpService.verifyPasswordResetOtp(email, otp);
         validResetToken = authService.issuePasswordResetToken(user);
       }
 
-      authService.resetPasswordWithToken(email, validResetToken, newPassword);
+      await authService.resetPasswordWithToken(email, validResetToken, newPassword);
 
       res.status(200).json({
         status: 'success',
@@ -170,7 +170,7 @@ export class AuthController {
       }
 
       const token = authHeader.split(' ')[1];
-      const user = authService.getProfile(token);
+      const user = await authService.getProfile(token);
 
       if (!user) {
         res.status(401).json({
@@ -188,6 +188,38 @@ export class AuthController {
       res.status(500).json({
         status: 'error',
         message: err.message || 'Lỗi xác thực người dùng.'
+      });
+    }
+  }
+
+  /**
+   * Cập nhật thông tin cá nhân đồng bộ Supabase PostgreSQL
+   * PUT /api/v1/auth/profile
+   */
+  async updateProfile(req: Request, res: Response): Promise<void> {
+    try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        res.status(401).json({
+          status: 'error',
+          message: 'Yêu cầu đăng nhập để cập nhật thông tin cá nhân.'
+        });
+        return;
+      }
+
+      const token = authHeader.split(' ')[1];
+      const { full_name, phone } = req.body || {};
+      const result = await authService.updateProfile(token, { full_name, phone });
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Đã lưu thay đổi thông tin cá nhân vào cơ sở dữ liệu.',
+        data: result
+      });
+    } catch (err: any) {
+      res.status(400).json({
+        status: 'error',
+        message: err.message || 'Không thể cập nhật thông tin cá nhân.'
       });
     }
   }

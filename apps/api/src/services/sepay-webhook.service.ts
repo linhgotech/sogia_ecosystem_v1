@@ -45,7 +45,7 @@ export class SepayWebhookService {
     }
 
     const orderCode = match[0].toUpperCase();
-    const order = storeService.findOrder(orderCode);
+    const order = await storeService.findOrderAsync(orderCode);
 
     if (!order) {
       console.warn(`[SePAY Webhook] Không tìm thấy đơn hàng mã ${orderCode}`);
@@ -61,7 +61,7 @@ export class SepayWebhookService {
     // 3. Kiểm tra số tiền thanh toán (Chống Underpayment)
     if (Number(transferAmount) < Number(order.amount)) {
       console.warn(`[SePAY Webhook] Đơn hàng ${orderCode} thiếu tiền: Đã chuyển ${transferAmount}/${order.amount} VND`);
-      storeService.updateOrder(orderCode, {
+      await storeService.updateOrderAsync(orderCode, {
         payment_status: 'UNDERPAID',
         bank_reference: referenceCode || 'UNDERPAID_DETECTED'
       });
@@ -85,7 +85,7 @@ export class SepayWebhookService {
     const eInvoiceCode = `EINV-SOGIA-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
 
     // Cập nhật trạng thái đơn hàng thành COMPLETED
-    const updatedOrder = storeService.updateOrder(orderCode, {
+    const updatedOrder = await storeService.updateOrderAsync(orderCode, {
       payment_status: 'COMPLETED',
       sepay_transaction_id: referenceCode || `SEPAY-${Date.now()}`,
       bank_reference: referenceCode,

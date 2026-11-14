@@ -10,6 +10,7 @@ import { otpController } from './controllers/otp.controller';
 import { affiliateController } from './controllers/affiliate.controller';
 import { savedSourceController } from './controllers/saved-source.controller';
 import { storeService } from './services/store.service';
+import { supabaseService } from './services/supabase.service';
 
 export function createApp(): Application {
   const app = express();
@@ -49,12 +50,13 @@ export function createApp(): Application {
       timestamp: new Date().toISOString(),
       service: 'Hệ Sinh Thái So Giá (SoGia Ecosystem) - Core API',
       environment: process.env.NODE_ENV || 'production',
+      database: supabaseService.isConfigured ? 'supabase-postgresql' : 'not-configured',
       version: '2.0.0'
     });
   });
 
   // -------------------------------------------------------------
-  // MODULE 1: AUTHENTICATION (Đăng nhập / Đăng ký / CAPTCHA / Quên MK OTP)
+  // MODULE 1: AUTHENTICATION (Đăng nhập / Đăng ký / CAPTCHA / Hồ sơ / Quên MK OTP)
   // -------------------------------------------------------------
   app.post('/api/v1/auth/register', (req, res) => authController.register(req, res));
   app.get('/api/v1/auth/captcha', (req, res) => authController.getCaptcha(req, res));
@@ -63,6 +65,7 @@ export function createApp(): Application {
   app.post('/api/v1/auth/forgot-password/verify-otp', (req, res) => authController.verifyForgotPasswordOtp(req, res));
   app.post('/api/v1/auth/forgot-password/reset', (req, res) => authController.resetForgotPassword(req, res));
   app.get('/api/v1/auth/me', (req, res) => authController.me(req, res));
+  app.put('/api/v1/auth/profile', (req, res) => authController.updateProfile(req, res));
 
   // -------------------------------------------------------------
   // MODULE 2: SO GIÁ (Đồng bộ 5-7 sản phẩm, bóc tách giá ảo)

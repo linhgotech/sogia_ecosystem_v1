@@ -1,4 +1,5 @@
 import {
+  AffiliateConfigItem,
   CanonicalSkuItem,
   MarketEvidenceItem,
   ValuationOrderItem,
@@ -7,6 +8,7 @@ import {
   CategoryItem
 } from '../types';
 import crypto from 'crypto';
+import { dbSyncService } from './db-sync.service';
 
 class StoreService {
   private skus: Map<string, CanonicalSkuItem> = new Map();
@@ -15,11 +17,26 @@ class StoreService {
   private users: Map<string, UserItem> = new Map();
   private scans: SoGiaScanLog[] = [];
   private categories: CategoryItem[] = [];
+  private defaultAffiliates: Array<Omit<AffiliateConfigItem, 'id' | 'created_at' | 'updated_at'>> = [];
 
   constructor() {
     this.initCategories();
     this.initSeedData();
-    this.initSeedUsers();
+    const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.JEST_WORKER_ID);
+    if (isTestEnv) {
+      this.initSeedUsers();
+    }
+  }
+
+  public registerDefaultAffiliates(
+    affiliates: Array<Omit<AffiliateConfigItem, 'id' | 'created_at' | 'updated_at'>>
+  ): void {
+    this.defaultAffiliates = affiliates;
+  }
+
+  public async ensureSynced(): Promise<void> {
+    if (!dbSyncService.isEnabled) return;
+    await dbSyncService.ensureBootstrapped(this.categories, this.getAllSkus(), this.defaultAffiliates);
   }
 
   private initCategories() {
@@ -255,6 +272,166 @@ class StoreService {
     return list;
   }
 
+  async findUserByEmailAsync(email: string): Promise<UserItem | null> {
+    if (dbSyncService.isEnabled) {
+      await this.ensureSynced();
+      return dbSyncService.findUserByEmail(email);
+    }
+    return this.findUserByEmail(email);
+  }
+
+  async findUserByIdAsync(id: string): Promise<UserItem | null> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.findUserById(id);
+    }
+    return this.findUserById(id);
+  }
+
+  async createUserAsync(data: {
+    email: string;
+    password: string;
+    full_name: string;
+    phone?: string;
+    role?: 'USER' | 'ADMIN';
+    is_verified?: boolean;
+  }): Promise<UserItem> {
+    if (dbSyncService.isEnabled) {
+      await this.ensureSynced();
+      const existing = await dbSyncService.findUserByEmail(data.email);
+      if (existing) {
+        throw new Error('Email này đã được đăng ký trong hệ thống.');
+      }
+
+      const salt = crypto.randomBytes(16).toString('hex');
+      const password_hash = this.hashPassword(data.password, salt);
+      const now = new Date().toISOString();
+
+      return dbSyncService.createUser({
+        id: crypto.randomUUID(),
+        email: data.email.toLowerCase().trim(),
+        password_hash,
+        salt,
+        full_name: data.full_name.trim(),
+        phone: data.phone?.trim() || undefined,
+        role: data.role || 'USER',
+        is_active: true,
+        is_verified: Boolean(data.is_verified),
+        created_at: now,
+        last_login_at: now
+      });
+    }
+
+    const user = this.createUser(data);
+    if (data.is_verified) {
+      user.is_verified = true;
+    }
+    return user;
+  }
+
+  async updateUserLastLoginAsync(userId: string): Promise<void> {
+    if (dbSyncService.isEnabled) {
+      await dbSyncService.updateUser(userId, { last_login_at: new Date().toISOString() });
+      return;
+    }
+    this.updateUserLastLogin(userId);
+  }
+
+  async updateUserVerifiedAndLastLoginAsync(userId: string): Promise<UserItem | null> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.updateUser(userId, {
+        is_verified: true,
+        last_login_at: new Date().toISOString()
+      });
+    }
+    const user = this.findUserById(userId);
+    if (user) {
+      user.is_verified = true;
+      this.updateUserLastLogin(userId);
+    }
+    return user;
+  }
+
+  async updateUserProfileAsync(
+    userId: string,
+    patch: { full_name?: string; phone?: string }
+  ): Promise<UserItem> {
+    const cleanName = patch.full_name !== undefined ? patch.full_name.trim() : undefined;
+    const cleanPhone = patch.phone !== undefined ? patch.phone.trim() : undefined;
+
+    if (cleanName !== undefined && cleanName.length < 2) {
+      throw new Error('Họ và tên phải có ít nhất 2 ký tự.');
+    }
+
+    if (dbSyncService.isEnabled) {
+      const updatePayload: { full_name?: string; phone?: string | null } = {};
+      if (cleanName !== undefined) updatePayload.full_name = cleanName;
+      if (cleanPhone !== undefined) updatePayload.phone = cleanPhone || null;
+
+      const updated = await dbSyncService.updateUser(userId, updatePayload);
+      if (!updated) {
+        throw new Error('Không tìm thấy tài khoản người dùng trên hệ thống.');
+      }
+      return updated;
+    }
+
+    const user = this.findUserById(userId);
+    if (!user) {
+      throw new Error('Không tìm thấy tài khoản người dùng.');
+    }
+    if (cleanName !== undefined) user.full_name = cleanName;
+    if (cleanPhone !== undefined) user.phone = cleanPhone || undefined;
+    this.users.set(user.id, user);
+    this.users.set(user.email.toLowerCase().trim(), user);
+    return user;
+  }
+
+  async updateUserPasswordAsync(userId: string, newPlainPassword: string): Promise<void> {
+    if (dbSyncService.isEnabled) {
+      const newSalt = crypto.randomBytes(16).toString('hex');
+      const newHash = this.hashPassword(newPlainPassword, newSalt);
+      const updated = await dbSyncService.updateUser(userId, {
+        salt: newSalt,
+        password_hash: newHash,
+        is_verified: true
+      });
+      if (!updated) {
+        throw new Error('Không tìm thấy tài khoản người dùng.');
+      }
+      return;
+    }
+    this.updateUserPassword(userId, newPlainPassword);
+  }
+
+  async getAllUsersAsync(): Promise<UserItem[]> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.listUsers();
+    }
+    return this.getAllUsers();
+  }
+
+  async toggleUserStatusAsync(userId: string): Promise<UserItem> {
+    const user = await this.findUserByIdAsync(userId);
+    if (!user) {
+      throw new Error(`Không tìm thấy người dùng với ID ${userId}`);
+    }
+    if (user.role === 'ADMIN') {
+      throw new Error('Không thể khóa tài khoản quản trị viên tối cao.');
+    }
+
+    if (dbSyncService.isEnabled) {
+      const updated = await dbSyncService.updateUser(userId, { is_active: !user.is_active });
+      if (!updated) {
+        throw new Error(`Không tìm thấy người dùng với ID ${userId}`);
+      }
+      return updated;
+    }
+
+    user.is_active = !user.is_active;
+    this.users.set(user.id, user);
+    this.users.set(user.email.toLowerCase().trim(), user);
+    return user;
+  }
+
   // -------------------------------------------------------------
   // SCANS & STATS METHODS
   // -------------------------------------------------------------
@@ -269,8 +446,22 @@ class StoreService {
     return newLog;
   }
 
+  async saveScanLogAsync(log: Omit<SoGiaScanLog, 'id' | 'created_at'>): Promise<SoGiaScanLog> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.createScanLog(log);
+    }
+    return this.saveScanLog(log);
+  }
+
   getAllScanLogs(): SoGiaScanLog[] {
     return this.scans;
+  }
+
+  async getAllScanLogsAsync(): Promise<SoGiaScanLog[]> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.listScans();
+    }
+    return this.getAllScanLogs();
   }
 
   // -------------------------------------------------------------
@@ -797,6 +988,63 @@ class StoreService {
 
   getAllOrders(): ValuationOrderItem[] {
     return Array.from(this.orders.values());
+  }
+
+  async createOrderAsync(data: {
+    sku_code: string;
+    appraiser_email: string;
+    appraiser_phone?: string;
+    appraiser_org?: string;
+  }): Promise<ValuationOrderItem> {
+    if (dbSyncService.isEnabled) {
+      await this.ensureSynced();
+      const sku = this.findSku(data.sku_code);
+      if (!sku) {
+        throw new Error(`SKU ${data.sku_code} not found`);
+      }
+
+      const orderNumber = Math.floor(100000 + Math.random() * 900000);
+      const orderCode = `SOGIA${orderNumber}`;
+      const order: ValuationOrderItem = {
+        id: crypto.randomUUID(),
+        order_code: orderCode,
+        appraiser_email: data.appraiser_email,
+        appraiser_phone: data.appraiser_phone,
+        appraiser_org: data.appraiser_org,
+        target_canonical_sku_id: sku.sku_code || sku.id,
+        amount: 150000,
+        payment_status: 'PENDING',
+        created_at: new Date().toISOString()
+      };
+      return dbSyncService.createOrder(order);
+    }
+
+    return this.createOrder(data);
+  }
+
+  async findOrderAsync(orderCode: string): Promise<ValuationOrderItem | null> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.findOrderByCode(orderCode);
+    }
+    return this.findOrder(orderCode);
+  }
+
+  async updateOrderAsync(orderCode: string, patch: Partial<ValuationOrderItem>): Promise<ValuationOrderItem> {
+    if (dbSyncService.isEnabled) {
+      const updated = await dbSyncService.updateOrderByCode(orderCode, patch);
+      if (!updated) {
+        throw new Error(`Order ${orderCode} not found`);
+      }
+      return updated;
+    }
+    return this.updateOrder(orderCode, patch);
+  }
+
+  async getAllOrdersAsync(): Promise<ValuationOrderItem[]> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.listOrders();
+    }
+    return this.getAllOrders();
   }
 }
 

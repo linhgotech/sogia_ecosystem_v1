@@ -1,11 +1,17 @@
 import crypto from 'crypto';
 import { AffiliateConfigItem } from '../types';
+import { dbSyncService } from './db-sync.service';
+import { storeService } from './store.service';
 
 export class AffiliateService {
   private configs: Map<string, AffiliateConfigItem> = new Map();
+  private seedList: AffiliateConfigItem[] = [];
 
   constructor() {
     this.initDefaultConfigs();
+    storeService.registerDefaultAffiliates(
+      this.seedList.map(({ id, created_at, updated_at, ...rest }) => rest)
+    );
   }
 
   private initDefaultConfigs() {
@@ -102,12 +108,22 @@ export class AffiliateService {
       }
     ];
 
+    this.seedList = defaults;
     for (const c of defaults) {
       this.configs.set(c.id, c);
     }
   }
 
-  getAllConfigs(): AffiliateConfigItem[] {
+  async getAllConfigs(): Promise<AffiliateConfigItem[]> {
+    if (dbSyncService.isEnabled) {
+      await storeService.ensureSynced();
+      const dbConfigs = await dbSyncService.listAffiliateConfigs(storeService.getCategories());
+      this.configs.clear();
+      for (const cfg of dbConfigs) {
+        this.configs.set(cfg.id, cfg);
+      }
+      return dbConfigs;
+    }
     return Array.from(this.configs.values());
   }
 
@@ -124,11 +140,23 @@ export class AffiliateService {
     return null;
   }
 
-  createConfig(data: Omit<AffiliateConfigItem, 'id' | 'created_at' | 'updated_at'>): AffiliateConfigItem {
-    const id = `aff-${Date.now()}`;
+  async createConfig(
+    data: Omit<AffiliateConfigItem, 'id' | 'created_at' | 'updated_at'>
+  ): Promise<AffiliateConfigItem> {
+    if (dbSyncService.isEnabled) {
+      await storeService.ensureSynced();
+      const created = await dbSyncService.createAffiliateConfig(data, storeService.getCategories());
+      this.configs.set(created.id, created);
+      return created;
+    }
+
+    const id = crypto.randomUUID();
+    const categories = storeService.getCategories();
+    const matchedCat = categories.find((c) => c.id === data.category_id);
     const newConfig: AffiliateConfigItem = {
       id,
       ...data,
+      category_name: data.category_name || matchedCat?.name || data.category_id,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     };
@@ -136,7 +164,13 @@ export class AffiliateService {
     return newConfig;
   }
 
-  updateConfig(id: string, patch: Partial<AffiliateConfigItem>): AffiliateConfigItem {
+  async updateConfig(id: string, patch: Partial<AffiliateConfigItem>): Promise<AffiliateConfigItem> {
+    if (dbSyncService.isEnabled) {
+      const updated = await dbSyncService.updateAffiliateConfig(id, patch, storeService.getCategories());
+      this.configs.set(updated.id, updated);
+      return updated;
+    }
+
     const existing = this.getConfigById(id);
     if (!existing) {
       throw new Error(`Cấu hình Affiliate với ID ${id} không tồn tại.`);
@@ -151,7 +185,12 @@ export class AffiliateService {
     return updated;
   }
 
-  deleteConfig(id: string): boolean {
+  async deleteConfig(id: string): Promise<boolean> {
+    if (dbSyncService.isEnabled) {
+      const removed = await dbSyncService.deleteAffiliateConfig(id);
+      this.configs.delete(id);
+      return removed;
+    }
     return this.configs.delete(id);
   }
 

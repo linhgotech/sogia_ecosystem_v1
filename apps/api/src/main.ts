@@ -3,6 +3,9 @@ dotenv.config();
 
 import { createApp } from './app';
 import { embeddedCrawlerService } from './services/embedded-crawler.service';
+import './services/affiliate.service';
+import { storeService } from './services/store.service';
+import { supabaseService } from './services/supabase.service';
 
 // Render.com tự động truyền biến PORT (thường là 10000 hoặc tùy chọn)
 const PORT = Number(process.env.PORT) || 4000;
@@ -14,9 +17,12 @@ const server = app.listen(PORT, HOST, () => {
   console.log(`=======================================================`);
   console.log(`🚀 SOGIA ECOSYSTEM CORE API BACKEND ONLINE (RENDER FREE READY)`);
   console.log(`📡 Listening on http://${HOST}:${PORT}`);
-  console.log(`🛡️  B2B ValDex & B2C SoiDeal Ready`);
+  console.log(`🗄️  Database: ${supabaseService.isConfigured ? 'Supabase PostgreSQL Connected' : 'NOT CONFIGURED (Set SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY)'}`);
+  console.log(`🛡️  B2B ValDex & B2C So Giá Ready`);
   console.log(`💰 SePAY VietQR Webhook: /api/v1/webhooks/sepay-payment`);
   console.log(`=======================================================`);
+
+  void storeService.ensureSynced();
 
   // Tự động kích hoạt luồng cào nền tích hợp (Tiết kiệm 100% chi phí Worker riêng)
   embeddedCrawlerService.start();

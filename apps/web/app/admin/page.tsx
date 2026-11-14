@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
+import { getApiBase } from '@/lib/api';
 import ConfirmModal from '@/components/common/ConfirmModal';
 import SystemToast, { ToastMessage } from '@/components/common/SystemToast';
 import PaginationBar from '@/components/common/PaginationBar';
@@ -32,211 +33,28 @@ import {
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
-  const { user, isAdmin, isAuthenticated, loginWithDemo, token } = useAuth();
+  const { user, isAdmin, isAuthenticated, token } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'users' | 'scans' | 'orders' | 'affiliate' | 'config'>('users');
+  const [apiError, setApiError] = useState<string>('');
   const [stats, setStats] = useState<any>({
-    totalUsers: 142,
-    activeUsers: 138,
-    totalScans: 2840,
-    fakeDealsDetected: 312,
-    totalOrders: 64,
-    completedOrdersRevenue: 9600000,
-    totalSkus: 28,
-    totalAffiliateConfigs: 6,
-    totalSavedSources: 18,
+    totalUsers: 0,
+    activeUsers: 0,
+    totalScans: 0,
+    fakeDealsDetected: 0,
+    totalOrders: 0,
+    completedOrdersRevenue: 0,
+    totalSkus: 0,
+    totalAffiliateConfigs: 0,
+    totalSavedSources: 0,
     crawlerStatus: 'ACTIVE',
-    lastCrawlerRun: new Date().toISOString()
+    lastCrawlerRun: null
   });
 
-  const [usersList, setUsersList] = useState<any[]>([
-    {
-      id: 'u1',
-      full_name: 'Nguyễn Văn So Giá',
-      email: 'user@sogia.vn',
-      role: 'USER',
-      phone: '0901234567',
-      is_active: true,
-      created_at: '2026-11-01'
-    },
-    {
-      id: 'u2',
-      full_name: 'Quản Trị Viên Hệ Thống',
-      email: 'admin@sogia.vn',
-      role: 'ADMIN',
-      phone: '0988888888',
-      is_active: true,
-      created_at: '2026-10-15'
-    },
-    {
-      id: 'u3',
-      full_name: 'Trần Thị Thẩm Định',
-      email: 'thamdinh.test@thamdinhgia.vn',
-      role: 'USER',
-      phone: '0912334455',
-      is_active: true,
-      created_at: '2026-11-05'
-    },
-    {
-      id: 'u4',
-      full_name: 'Lê Hoàng Kho Sỉ',
-      email: 'lehoang.khosi@gmail.com',
-      role: 'USER',
-      phone: '0933445566',
-      is_active: true,
-      created_at: '2026-11-08'
-    }
-  ]);
-
-  const [scansList, setScansList] = useState<any[]>([
-    {
-      id: 's1',
-      search_query: 'Máy hút bụi mini cầm tay 120W',
-      products_synced: 7,
-      fake_sale_detected: true,
-      lowest_price: 195000,
-      highest_price: 450000,
-      created_at: 'Vừa xong'
-    },
-    {
-      id: 's2',
-      search_query: 'Nồi chiên không dầu 6.5L Lock&Lock',
-      products_synced: 7,
-      fake_sale_detected: true,
-      lowest_price: 850000,
-      highest_price: 1450000,
-      created_at: '12 phút trước'
-    },
-    {
-      id: 's3',
-      search_query: 'Tai nghe Bluetooth ANC Pro',
-      products_synced: 6,
-      fake_sale_detected: false,
-      lowest_price: 320000,
-      highest_price: 520000,
-      created_at: '35 phút trước'
-    },
-    {
-      id: 's4',
-      search_query: 'Máy kéo Yanmar EF494T',
-      products_synced: 5,
-      fake_sale_detected: false,
-      lowest_price: 405000000,
-      highest_price: 435000000,
-      created_at: '1 giờ trước'
-    }
-  ]);
-
-  const [ordersList, setOrdersList] = useState<any[]>([
-    {
-      order_code: 'SOGIA686052',
-      appraiser_email: 'thamdinh.test@thamdinhgia.vn',
-      sku_code: 'VAL-AGRI-TRAC-YANMAR-EF494T',
-      amount: 150000,
-      payment_status: 'COMPLETED',
-      e_invoice_code: 'EINV-SOGIA-2026-833146',
-      created_at: '2026-11-09 10:30'
-    },
-    {
-      order_code: 'SOGIA473896',
-      appraiser_email: 'bank.auditor@vietcombank.com.vn',
-      sku_code: 'VAL-AGRI-TRAC-KUBOTA-L5018',
-      amount: 150000,
-      payment_status: 'COMPLETED',
-      e_invoice_code: 'EINV-SOGIA-2026-515964',
-      created_at: '2026-11-09 14:15'
-    },
-    {
-      order_code: 'SOGIA878230',
-      appraiser_email: 'khachhang.le@gmail.com',
-      sku_code: 'VAL-AGRI-TRAC-YANMAR-EF494T',
-      amount: 150000,
-      payment_status: 'UNDERPAID',
-      e_invoice_code: '-',
-      created_at: '2026-11-09 16:40'
-    }
-  ]);
-
-  const [affiliateConfigs, setAffiliateConfigs] = useState<any[]>([
-    {
-      id: 'aff-bds-01',
-      category_id: 'bat-dong-san',
-      category_name: 'Bất Động Sản',
-      platform_name: 'Batdongsan.com.vn & Vay Thế Chấp',
-      partner_legal_name: 'PropertyGuru Group & Đối Tác Tài Chính VPBank/Techcombank',
-      base_url_pattern: 'https://batdongsan.com.vn/du-an?aff_ref=SOGIA_{SUB_ID}&sku={SKU}',
-      tracking_param_name: 'aff_ref',
-      subid_template: 'sogia_bds_{timestamp}',
-      commission_rate_percentage: 1.5,
-      cookie_ttl_days: 60,
-      is_active: true
-    },
-    {
-      id: 'aff-car-02',
-      category_id: 'xe-o-to',
-      category_name: 'Xe Ô Tô',
-      platform_name: 'Chợ Tốt Xe & Đại Lý Chính Hãng',
-      partner_legal_name: 'Carousell Group & Mạng Lưới Showroom Ủy Quyền',
-      base_url_pattern: 'https://xe.chotot.com/mua-ban-oto?utm_source=sogia&sub_id={SUB_ID}&model={SKU}',
-      tracking_param_name: 'sub_id',
-      subid_template: 'sogia_car_{timestamp}',
-      commission_rate_percentage: 2.0,
-      cookie_ttl_days: 30,
-      is_active: true
-    },
-    {
-      id: 'aff-moto-03',
-      category_id: 'xe-may',
-      category_name: 'Xe Máy',
-      platform_name: 'Hệ Thống HEAD Honda & Yamaha Town',
-      partner_legal_name: 'Mạng Lưới Đại Lý Xe Máy Toàn Quốc',
-      base_url_pattern: 'https://sogia.vn/redirect?category=xe-may&target=dealer&sku={SKU}&sub_id={SUB_ID}',
-      tracking_param_name: 'sub_id',
-      subid_template: 'sogia_moto_{timestamp}',
-      commission_rate_percentage: 2.5,
-      cookie_ttl_days: 30,
-      is_active: true
-    },
-    {
-      id: 'aff-machinery-04',
-      category_id: 'may-moc-thiet-bi',
-      category_name: 'Máy Móc Cơ Giới',
-      platform_name: 'Tổng Kho Nông Cơ & Máy Công Trình',
-      partner_legal_name: 'Liên Minh Đại Lý Máy Nông Nghiệp & Xây Dựng VN',
-      base_url_pattern: 'https://tongkhonongco.vn/san-pham/{SKU}?ref=SOGIA_{SUB_ID}',
-      tracking_param_name: 'ref',
-      subid_template: 'sogia_machinery_{timestamp}',
-      commission_rate_percentage: 3.0,
-      cookie_ttl_days: 45,
-      is_active: true
-    },
-    {
-      id: 'aff-tech-05',
-      category_id: 'dien-tu-cong-nghe',
-      category_name: 'Điện Tử & Thiết Bị Số',
-      platform_name: 'CellphoneS, FPT Shop & Shopee Mall',
-      partner_legal_name: 'AccessTrade & E-Commerce Authorized Stores',
-      base_url_pattern: 'https://cellphones.com.vn/catalogsearch/result?q={SKU}&aff_sid={SUB_ID}',
-      tracking_param_name: 'aff_sid',
-      subid_template: 'sogia_tech_{timestamp}',
-      commission_rate_percentage: 4.5,
-      cookie_ttl_days: 30,
-      is_active: true
-    },
-    {
-      id: 'aff-consumer-06',
-      category_id: 'hang-tieu-dung',
-      category_name: 'Hàng Tiêu Dùng & Đời Sống',
-      platform_name: 'Shopee, TikTok Shop & Lazada',
-      partner_legal_name: 'Shopee Vietnam, TikTok Shop & Lazada Affiliate Program',
-      base_url_pattern: 'https://shopee.vn/search?keyword={SKU}&utm_campaign=sogia&utm_sub_id={SUB_ID}',
-      tracking_param_name: 'utm_sub_id',
-      subid_template: 'sogia_fmcg_{timestamp}',
-      commission_rate_percentage: 6.0,
-      cookie_ttl_days: 30,
-      is_active: true
-    }
-  ]);
+  const [usersList, setUsersList] = useState<any[]>([]);
+  const [scansList, setScansList] = useState<any[]>([]);
+  const [ordersList, setOrdersList] = useState<any[]>([]);
+  const [affiliateConfigs, setAffiliateConfigs] = useState<any[]>([]);
 
   const [testSku, setTestSku] = useState('VINHOMES-GP-68M2');
   const [selectedAffCategory, setSelectedAffCategory] = useState('bat-dong-san');
@@ -280,13 +98,11 @@ export default function AdminDashboardPage() {
   const [affTotal, setAffTotal] = useState<number | null>(null);
   const [affServerPaged, setAffServerPaged] = useState(false);
 
-  const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://sogia-ecosystem-api.onrender.com';
-
   // Tải KPI tổng quan 1 lần khi đăng nhập quyền Admin
   useEffect(() => {
     if (!isAuthenticated || !isAdmin || !token) return;
     const controller = new AbortController();
-    fetch(`${API_BASE}/api/v1/admin/stats`, {
+    fetch(`${getApiBase()}/api/v1/admin/stats`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: controller.signal
     })
@@ -294,17 +110,24 @@ export default function AdminDashboardPage() {
       .then(({ ok, json }) => {
         if (ok && json.status === 'success' && json.data) {
           setStats((prev: any) => ({ ...prev, ...json.data }));
+          setApiError('');
+        } else {
+          setApiError(json?.message || 'Không thể tải thống kê từ Database.');
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setApiError('Mất kết nối máy chủ khi tải thống kê quản trị.');
+        }
+      });
     return () => controller.abort();
-  }, [API_BASE, isAuthenticated, isAdmin, token]);
+  }, [isAuthenticated, isAdmin, token]);
 
   // Phân trang độc lập Tab Users: chỉ tải khi activeTab === 'users'
   useEffect(() => {
     if (!isAuthenticated || !isAdmin || !token || activeTab !== 'users') return;
     const controller = new AbortController();
-    fetch(`${API_BASE}/api/v1/admin/users?page=${usersPage}&limit=${usersLimit}`, {
+    fetch(`${getApiBase()}/api/v1/admin/users?page=${usersPage}&limit=${usersLimit}`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: controller.signal
     })
@@ -314,17 +137,24 @@ export default function AdminDashboardPage() {
           setUsersList(json.data.users);
           setUsersTotal(json.data.pagination?.total ?? json.data.users.length);
           setUsersServerPaged(Boolean(json.data.pagination));
+          setApiError('');
+        } else {
+          setApiError(json?.message || 'Không thể tải danh sách thành viên.');
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setApiError('Mất kết nối máy chủ khi tải danh sách thành viên.');
+        }
+      });
     return () => controller.abort();
-  }, [API_BASE, isAuthenticated, isAdmin, token, activeTab, usersPage, usersLimit]);
+  }, [isAuthenticated, isAdmin, token, activeTab, usersPage, usersLimit]);
 
   // Phân trang độc lập Tab Scans: chỉ tải khi activeTab === 'scans'
   useEffect(() => {
     if (!isAuthenticated || !isAdmin || !token || activeTab !== 'scans') return;
     const controller = new AbortController();
-    fetch(`${API_BASE}/api/v1/admin/scans?page=${scansPage}&limit=${scansLimit}`, {
+    fetch(`${getApiBase()}/api/v1/admin/scans?page=${scansPage}&limit=${scansLimit}`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: controller.signal
     })
@@ -334,17 +164,24 @@ export default function AdminDashboardPage() {
           setScansList(json.data.scans);
           setScansTotal(json.data.pagination?.total ?? json.data.scans.length);
           setScansServerPaged(Boolean(json.data.pagination));
+          setApiError('');
+        } else {
+          setApiError(json?.message || 'Không thể tải lịch sử quét so giá.');
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setApiError('Mất kết nối máy chủ khi tải lịch sử quét so giá.');
+        }
+      });
     return () => controller.abort();
-  }, [API_BASE, isAuthenticated, isAdmin, token, activeTab, scansPage, scansLimit]);
+  }, [isAuthenticated, isAdmin, token, activeTab, scansPage, scansLimit]);
 
   // Phân trang độc lập Tab Orders: chỉ tải khi activeTab === 'orders'
   useEffect(() => {
     if (!isAuthenticated || !isAdmin || !token || activeTab !== 'orders') return;
     const controller = new AbortController();
-    fetch(`${API_BASE}/api/v1/admin/orders?page=${ordersPage}&limit=${ordersLimit}`, {
+    fetch(`${getApiBase()}/api/v1/admin/orders?page=${ordersPage}&limit=${ordersLimit}`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: controller.signal
     })
@@ -354,17 +191,25 @@ export default function AdminDashboardPage() {
           setOrdersList(json.data.orders);
           setOrdersTotal(json.data.pagination?.total ?? json.data.orders.length);
           setOrdersServerPaged(Boolean(json.data.pagination));
+          setApiError('');
+        } else {
+          setApiError(json?.message || 'Không thể tải danh sách đơn hàng SePAY.');
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setApiError('Mất kết nối máy chủ khi tải đơn hàng SePAY.');
+        }
+      });
     return () => controller.abort();
-  }, [API_BASE, isAuthenticated, isAdmin, token, activeTab, ordersPage, ordersLimit]);
+  }, [isAuthenticated, isAdmin, token, activeTab, ordersPage, ordersLimit]);
 
   // Phân trang độc lập Tab Affiliate: chỉ tải khi activeTab === 'affiliate'
   useEffect(() => {
     if (!isAuthenticated || !isAdmin || activeTab !== 'affiliate') return;
     const controller = new AbortController();
-    fetch(`${API_BASE}/api/v1/admin/affiliate-configs?page=${affPage}&limit=${affLimit}`, {
+    fetch(`${getApiBase()}/api/v1/admin/affiliate-configs?page=${affPage}&limit=${affLimit}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
       signal: controller.signal
     })
       .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
@@ -373,11 +218,18 @@ export default function AdminDashboardPage() {
           setAffiliateConfigs(json.data.configs);
           setAffTotal(json.data.pagination?.total ?? json.data.configs.length);
           setAffServerPaged(Boolean(json.data.pagination));
+          setApiError('');
+        } else {
+          setApiError(json?.message || 'Không thể tải cấu hình Affiliate.');
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setApiError('Mất kết nối máy chủ khi tải cấu hình Affiliate.');
+        }
+      });
     return () => controller.abort();
-  }, [API_BASE, isAuthenticated, isAdmin, activeTab, affPage, affLimit]);
+  }, [isAuthenticated, isAdmin, token, activeTab, affPage, affLimit]);
 
   const handleTestGenerateUrl = () => {
     const config = affiliateConfigs.find((c) => c.category_id === selectedAffCategory);
@@ -396,89 +248,157 @@ export default function AdminDashboardPage() {
 
   const handleCreateAffiliateConfig = async (e: React.FormEvent) => {
     e.preventDefault();
-    const id = `aff-${Date.now()}`;
-    const item = { ...newAffConfig, id, is_active: true };
-
-    if (token) {
-      try {
-        await fetch(`${API_BASE}/api/v1/admin/affiliate-configs`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify(item)
-        });
-      } catch {
-        // fallback
-      }
+    if (!token) {
+      setToast({
+        type: 'error',
+        title: 'Chưa xác thực Quản trị viên',
+        message: 'Vui lòng đăng nhập lại bằng tài khoản Admin.'
+      });
+      return;
     }
 
-    setAffiliateConfigs((prev) => [item, ...prev]);
-    if (affTotal !== null) setAffTotal((prev) => (prev !== null ? prev + 1 : null));
-    setShowAddModal(false);
-    setToast({
-      type: 'success',
-      title: 'Thêm cấu hình thành công',
-      message: 'Đã thêm cấu hình mạng lưới Affiliate mới vào hệ thống.'
-    });
+    try {
+      const res = await fetch(`${getApiBase()}/api/v1/admin/affiliate-configs`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ ...newAffConfig, is_active: true })
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.status === 'success' && json.data) {
+        setAffiliateConfigs((prev) => [json.data, ...prev]);
+        if (affTotal !== null) setAffTotal((prev) => (prev !== null ? prev + 1 : null));
+        setShowAddModal(false);
+        setToast({
+          type: 'success',
+          title: 'Thêm cấu hình thành công',
+          message: 'Đã đồng bộ cấu hình mạng lưới Affiliate mới lên Database.'
+        });
+      } else {
+        setToast({
+          type: 'error',
+          title: 'Không thể tạo cấu hình',
+          message: json?.message || 'Lỗi tạo cấu hình Affiliate trên máy chủ.'
+        });
+      }
+    } catch {
+      setToast({
+        type: 'error',
+        title: 'Lỗi kết nối máy chủ',
+        message: 'Không thể kết nối tới Backend API để lưu cấu hình Affiliate.'
+      });
+    }
   };
 
   const handleToggleAffiliateActive = async (id: string) => {
-    setAffiliateConfigs((prev) =>
-      prev.map((c) => {
-        if (c.id === id) {
-          const nextActive = !c.is_active;
-          if (token) {
-            fetch(`${API_BASE}/api/v1/admin/affiliate-configs/${id}`, {
-              method: 'PUT',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`
-              },
-              body: JSON.stringify({ is_active: nextActive })
-            }).catch(() => {});
-          }
-          return { ...c, is_active: nextActive };
-        }
-        return c;
-      })
-    );
+    if (!token) return;
+    const target = affiliateConfigs.find((c) => c.id === id);
+    if (!target) return;
+    const nextActive = !target.is_active;
+
+    try {
+      const res = await fetch(`${getApiBase()}/api/v1/admin/affiliate-configs/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ is_active: nextActive })
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.status === 'success') {
+        setAffiliateConfigs((prev) =>
+          prev.map((c) => (c.id === id ? json.data || { ...c, is_active: nextActive } : c))
+        );
+      } else {
+        setToast({
+          type: 'error',
+          title: 'Lỗi cập nhật trạng thái',
+          message: json?.message || 'Không thể cập nhật trạng thái Affiliate lên Database.'
+        });
+      }
+    } catch {
+      setToast({
+        type: 'error',
+        title: 'Lỗi kết nối máy chủ',
+        message: 'Mất kết nối máy chủ khi cập nhật cấu hình Affiliate.'
+      });
+    }
   };
 
   const handleConfirmDeleteAffiliate = async () => {
-    if (!pendingDeleteAff) return;
+    if (!pendingDeleteAff || !token) return;
     const { id } = pendingDeleteAff;
-    if (token) {
-      try {
-        await fetch(`${API_BASE}/api/v1/admin/affiliate-configs/${id}`, {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` }
+    try {
+      const res = await fetch(`${getApiBase()}/api/v1/admin/affiliate-configs/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok) {
+        setAffiliateConfigs((prev) => prev.filter((c) => c.id !== id));
+        if (affTotal !== null) setAffTotal((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
+        setPendingDeleteAff(null);
+        setToast({
+          type: 'success',
+          title: 'Đã xóa cấu hình',
+          message: 'Đã gỡ cấu hình Affiliate đối tác khỏi Database.'
         });
-      } catch {}
+      } else {
+        setPendingDeleteAff(null);
+        setToast({
+          type: 'error',
+          title: 'Lỗi xóa cấu hình',
+          message: json?.message || 'Không thể xóa cấu hình Affiliate trên Database.'
+        });
+      }
+    } catch {
+      setPendingDeleteAff(null);
+      setToast({
+        type: 'error',
+        title: 'Lỗi kết nối máy chủ',
+        message: 'Không thể kết nối tới Backend API khi xóa cấu hình.'
+      });
     }
-    setAffiliateConfigs((prev) => prev.filter((c) => c.id !== id));
-    if (affTotal !== null) setAffTotal((prev) => (prev !== null ? Math.max(0, prev - 1) : null));
-    setPendingDeleteAff(null);
-    setToast({
-      type: 'success',
-      title: 'Đã xóa cấu hình',
-      message: 'Đã gỡ cấu hình Affiliate đối tác khỏi danh sách.'
-    });
   };
 
-  const toggleUser = (userId: string) => {
-    setUsersList((prev) =>
-      prev.map((u) => {
-        if (u.id === userId && u.role !== 'ADMIN') {
-          return { ...u, is_active: !u.is_active };
-        }
-        return u;
-      })
-    );
+  const toggleUser = async (userId: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${getApiBase()}/api/v1/admin/users/${userId}/toggle-status`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.status === 'success' && json.data?.user) {
+        const updatedUser = json.data.user;
+        setUsersList((prev) => prev.map((u) => (u.id === userId ? updatedUser : u)));
+        setToast({
+          type: 'success',
+          title: 'Đã đồng bộ trạng thái tài khoản',
+          message: updatedUser.is_active
+            ? `Đã mở khóa tài khoản ${updatedUser.email}`
+            : `Đã tạm khóa tài khoản ${updatedUser.email}`
+        });
+      } else {
+        setToast({
+          type: 'error',
+          title: 'Không thể đổi trạng thái',
+          message: json?.message || 'Lỗi cập nhật trạng thái người dùng trên Database.'
+        });
+      }
+    } catch {
+      setToast({
+        type: 'error',
+        title: 'Lỗi kết nối máy chủ',
+        message: 'Mất kết nối máy chủ khi thay đổi trạng thái người dùng.'
+      });
+    }
   };
 
-  // NẾU CHƯA PHẢI ADMIN -> HIỂN THỊ KHÓA & NÚT LOGIN NHANH
+  // NẾU CHƯA PHẢI ADMIN -> HIỂN THỊ YÊU CẦU ĐĂNG NHẬP QUẢN TRỊ
   if (!isAuthenticated || !isAdmin) {
     return (
       <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 py-12">
@@ -497,20 +417,12 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="space-y-3 pt-2">
-            <button
-              type="button"
-              onClick={() => loginWithDemo('admin')}
+            <Link
+              href="/login"
               className="w-full py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[4px_4px_12px_rgba(245,158,11,0.4),-4px_-4px_12px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_5px_rgba(0,0,0,0.2)] transition-all flex items-center justify-center"
             >
               <ShieldCheck className="w-4 h-4 mr-2" />
-              Đăng Nhập Quản Trị Viên (1-Click Demo)
-            </button>
-
-            <Link
-              href="/login"
-              className="block w-full py-3 px-4 rounded-xl font-semibold text-xs text-slate-600 bg-[#eef2f7] shadow-[3px_3px_8px_#d1d9e6,-3px_-3px_8px_#ffffff] active:shadow-[inset_2px_2px_4px_#d1d9e6] transition-all"
-            >
-              Đăng nhập bằng tài khoản khác
+              Đăng Nhập Tài Khoản Quản Trị
             </Link>
           </div>
         </div>
@@ -554,6 +466,13 @@ export default function AdminDashboardPage() {
           </span>
         </div>
       </div>
+
+      {apiError && (
+        <div className="bg-[#eef2f7] rounded-2xl p-4 shadow-[5px_5px_12px_#d1d9e6,-5px_-5px_12px_#ffffff] border border-rose-300/60 flex items-center space-x-2.5 text-rose-700 text-xs font-semibold">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{apiError}</span>
+        </div>
+      )}
 
       {/* KPI METRIC CARDS - NEUMORPHIC EXTRUSION */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">

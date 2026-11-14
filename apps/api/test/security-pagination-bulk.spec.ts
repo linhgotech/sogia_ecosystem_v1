@@ -170,4 +170,24 @@ describe('Security, Auth Recovery, Pagination & Bulk Operations', () => {
     expect(affPage.body.data.configs.length).toBeLessThanOrEqual(2);
     expect(affPage.body.data.pagination.limit).toBe(2);
   });
+
+  it('TC-PROF-1: Cập nhật hồ sơ người dùng qua PUT /api/v1/auth/profile và đồng bộ qua /auth/me', async () => {
+    const updateRes = await request(app)
+      .put('/api/v1/auth/profile')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({
+        full_name: 'A Linh',
+        phone: '02020202202',
+      });
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body.data.user.full_name).toBe('A Linh');
+    expect(updateRes.body.data.user.phone).toBe('02020202202');
+
+    const meRes = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${updateRes.body.data.token || userToken}`);
+    expect(meRes.status).toBe(200);
+    expect(meRes.body.data.user.full_name).toBe('A Linh');
+    expect(meRes.body.data.user.phone).toBe('02020202202');
+  });
 });

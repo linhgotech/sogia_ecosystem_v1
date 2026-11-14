@@ -12,7 +12,6 @@ import {
   KeyRound,
   RefreshCw,
   ShieldAlert,
-  ShieldCheck,
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -30,7 +29,6 @@ export default function LoginPage() {
     requestPasswordResetOtp,
     verifyPasswordResetOtp,
     resetPassword,
-    loginWithDemo,
   } = useAuth();
 
   // Chế độ giao diện: Đăng nhập hoặc 3 bước Quên mật khẩu
@@ -223,17 +221,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleQuickDemo = async (role: 'user' | 'admin') => {
-    setLoading(true);
-    await loginWithDemo(role);
-    setLoading(false);
-    if (role === 'admin') {
-      router.push('/admin');
-    } else {
-      router.push('/so-gia');
-    }
-  };
-
   const switchToForgot = () => {
     setErrorMsg('');
     setSuccessMsg('');
@@ -347,8 +334,12 @@ export default function LoginPage() {
                         alt="Mã xác thực CAPTCHA"
                         className="h-[54px] w-[170px] select-none"
                       />
-                    ) : (
+                    ) : loadingCaptcha ? (
                       <Loader2 className="w-5 h-5 animate-spin text-amber-500" />
+                    ) : (
+                      <span className="text-[10px] font-bold text-rose-500 px-2 text-center">
+                        Lỗi tải CAPTCHA
+                      </span>
                     )}
                   </div>
 
@@ -558,34 +549,6 @@ export default function LoginPage() {
               </button>
             </div>
           </form>
-        )}
-
-        {/* QUICK DEMO LOGIN BUTTONS */}
-        {mode === 'login' && (
-          <div className="space-y-2.5 pt-3 border-t border-[#d1d9e6]/50">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block text-center">
-              Đăng nhập nhanh để trải nghiệm:
-            </span>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('user')}
-                className="p-2.5 rounded-xl bg-[#eef2f7] shadow-[3px_3px_8px_#d1d9e6,-3px_-3px_8px_#ffffff] active:shadow-[inset_2px_2px_4px_#d1d9e6] text-slate-700 hover:text-amber-600 font-semibold text-[11px] flex items-center justify-center transition-all"
-              >
-                <User className="w-3.5 h-3.5 mr-1 text-amber-500" />
-                Khách Mở Khóa Top 3
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickDemo('admin')}
-                className="p-2.5 rounded-xl bg-[#eef2f7] shadow-[3px_3px_8px_#d1d9e6,-3px_-3px_8px_#ffffff] active:shadow-[inset_2px_2px_4px_#d1d9e6] text-slate-700 hover:text-amber-600 font-semibold text-[11px] flex items-center justify-center transition-all"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 mr-1 text-teal-600" />
-                Quản Trị Viên (Admin)
-              </button>
-            </div>
-          </div>
         )}
 
         {/* REGISTER REDIRECT */}

@@ -23,7 +23,7 @@ export class AdminController {
         return;
       }
 
-      const stats = adminService.getDashboardStats();
+      const stats = await adminService.getDashboardStats();
       res.status(200).json({ status: 'success', data: stats });
     } catch (err: any) {
       res.status(500).json({ status: 'error', message: err.message });
@@ -40,7 +40,7 @@ export class AdminController {
         return;
       }
 
-      const users = adminService.getUsers();
+      const users = await adminService.getUsers();
       const { items, pagination } = paginateList(users, req.query.page, req.query.limit);
       res.status(200).json({ status: 'success', data: { users: items, pagination } });
     } catch (err: any) {
@@ -59,7 +59,7 @@ export class AdminController {
       }
 
       const { userId } = req.params;
-      const updatedUser = adminService.toggleUserStatus(String(userId));
+      const updatedUser = await adminService.toggleUserStatus(String(userId));
       res.status(200).json({
         status: 'success',
         message: 'Cập nhật trạng thái người dùng thành công.',
@@ -80,7 +80,7 @@ export class AdminController {
         return;
       }
 
-      const scans = adminService.getScanLogs();
+      const scans = await adminService.getScanLogs();
       const { items, pagination } = paginateList(scans, req.query.page, req.query.limit);
       res.status(200).json({ status: 'success', data: { scans: items, pagination } });
     } catch (err: any) {
@@ -98,7 +98,7 @@ export class AdminController {
         return;
       }
 
-      const orders = adminService.getOrders();
+      const orders = await adminService.getOrders();
       const { items, pagination } = paginateList(orders, req.query.page, req.query.limit);
       res.status(200).json({ status: 'success', data: { orders: items, pagination } });
     } catch (err: any) {

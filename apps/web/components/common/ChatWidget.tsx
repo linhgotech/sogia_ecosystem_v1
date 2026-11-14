@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Bot, X, Send, ShieldCheck, Sparkles } from 'lucide-react';
+import { getApiBase } from '@/lib/api';
 
 export function ChatWidget({ currentSku }: { currentSku?: string }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -14,8 +15,6 @@ export function ChatWidget({ currentSku }: { currentSku?: string }) {
   ]);
   const [loading, setLoading] = useState(false);
   const chatBottomRef = useRef<HTMLDivElement>(null);
-
-  const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://sogia-ecosystem-api.onrender.com';
 
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -31,7 +30,7 @@ export function ChatWidget({ currentSku }: { currentSku?: string }) {
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_BASE}/api/v1/assistant/chat`, {
+      const res = await fetch(`${getApiBase()}/api/v1/assistant/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: userText, contextSku: currentSku })

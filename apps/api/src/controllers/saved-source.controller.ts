@@ -48,7 +48,7 @@ export class SavedSourceController {
         return;
       }
 
-      const saved = savedSourceService.saveSource(userId, {
+      const saved = await savedSourceService.saveSource(userId, {
         evidenceId,
         canonicalAssetId,
         productName,
@@ -85,7 +85,7 @@ export class SavedSourceController {
         return;
       }
 
-      const list = savedSourceService.getSavedSourcesByUser(userId);
+      const list = await savedSourceService.getSavedSourcesByUser(userId);
       const { items, pagination } = paginateList(list, req.query.page, req.query.limit);
       res.status(200).json({
         status: 'success',
@@ -105,7 +105,7 @@ export class SavedSourceController {
       }
 
       const { id } = req.params;
-      const success = savedSourceService.deleteSavedSource(userId, String(id));
+      const success = await savedSourceService.deleteSavedSource(userId, String(id));
       if (!success) {
         res.status(404).json({ status: 'error', message: 'Không tìm thấy nguồn đã lưu này.' });
         return;
@@ -131,7 +131,7 @@ export class SavedSourceController {
         return;
       }
 
-      const deletedIds = savedSourceService.bulkDeleteSavedSources(userId, ids);
+      const deletedIds = await savedSourceService.bulkDeleteSavedSources(userId, ids);
       res.status(200).json({
         status: 'success',
         message: `Đã xóa ${deletedIds.length} nguồn khỏi danh mục theo dõi.`,

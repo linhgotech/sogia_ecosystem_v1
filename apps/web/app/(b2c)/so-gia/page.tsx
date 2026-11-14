@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
+import { getApiBase } from '@/lib/api';
 import { playChimeSound, isSoundEnabled } from '@/lib/audio-chime';
 import { ProofOfTruthModal } from '@/components/common/ProofOfTruthModal';
 import { OtpModal } from '@/components/common/OtpModal';
@@ -54,11 +55,12 @@ function formatCompactPrice(price: number): string {
 function SoGiaContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { user, isAuthenticated, loginWithDemo } = useAuth();
+  const { user, token, isAuthenticated } = useAuth();
 
   const initialQuery = searchParams.get('q') || searchParams.get('url') || '';
   const [queryInput, setQueryInput] = useState(initialQuery);
   const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState('');
   const [result, setResult] = useState<any>(null);
   const [visibleCount, setVisibleCount] = useState<number>(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -82,8 +84,6 @@ function SoGiaContent() {
   const [hoveredBarIndex, setHoveredBarIndex] = useState<number | null>(null);
   const revealIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://sogia-ecosystem-api.onrender.com';
-
   const industryCategories = [
     { id: 'ALL', name: 'Tất Cả', icon: Sparkles, query: 'Máy hút bụi mini cầm tay 120W' },
     { id: 'bat-dong-san', name: 'Bất Động Sản', icon: Building2, query: 'Căn hộ chung cư Vinhomes Grand Park 68m2' },
@@ -102,56 +102,60 @@ function SoGiaContent() {
   const handleSaveSource = async (item: any) => {
     // 1. NẾU ĐÃ LƯU: BẤM LẦN NỮA LÀ BỎ LƯU (ON/OFF TOGGLE)
     if (savedItemIds.includes(item.id)) {
-      setSavedItemIds((prev) => prev.filter((id) => id !== item.id));
-      showToast(`Đã bỏ lưu "${item.productName.slice(0, 32)}..."`);
-
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('sogia_token') : null;
-        if (token) {
-          await fetch(`${API_BASE}/api/v1/user/saved-sources/${item.id}`, {
-            method: 'DELETE',
-            headers: { Authorization: `Bearer ${token}` }
-          });
+        if (!token) {
+          showToast('Vui lòng đăng nhập lại để cập nhật nguồn đã lưu.');
+          return;
+        }
+        const res = await fetch(`${getApiBase()}/api/v1/user/saved-sources/${item.id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          setSavedItemIds((prev) => prev.filter((id) => id !== item.id));
+          showToast(`Đã bỏ lưu "${item.productName.slice(0, 32)}..."`);
+        } else {
+          showToast('Không thể bỏ lưu nguồn lúc này, vui lòng thử lại.');
         }
       } catch {
-        // local state already updated
+        showToast('Mất kết nối máy chủ khi bỏ lưu nguồn.');
       }
       return;
     }
 
     // 2. NẾU CHƯA LƯU: YÊU CẦU ĐĂNG NHẬP HOẶC OTP GMAIL
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !token) {
       setPendingSaveItem(item);
       setShowOtpModal(true);
       return;
     }
 
     try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('sogia_token') : null;
-      if (token) {
-        await fetch(`${API_BASE}/api/v1/user/saved-sources`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            evidenceId: item.id || `ev-${Date.now()}`,
-            productName: item.productName,
-            categoryId: result?.category || 'hang-tieu-dung',
-            sellerName: item.sellerName,
-            sourceUrl: item.productUrl || 'https://sogia.vn',
-            savedPrice: item.price,
-            provenanceScore: item.provenanceScore || 95,
-            sha256Proof: item.sha256Proof || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-          })
-        });
+      const res = await fetch(`${getApiBase()}/api/v1/user/saved-sources`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          evidenceId: item.id,
+          productName: item.productName,
+          categoryId: result?.category || 'hang-tieu-dung',
+          sellerName: item.sellerName,
+          sourceUrl: item.productUrl || '',
+          savedPrice: item.price,
+          provenanceScore: item.provenanceScore || 95,
+          sha256Proof: item.sha256Proof || ''
+        })
+      });
+      if (res.ok) {
+        setSavedItemIds((prev) => [...prev, item.id]);
+        showToast(`Đã lưu "${item.productName.slice(0, 32)}..." vào Nguồn Của Tôi.`);
+      } else {
+        showToast('Không thể lưu nguồn lên Database. Vui lòng kiểm tra phiên đăng nhập.');
       }
-      setSavedItemIds((prev) => [...prev, item.id]);
-      showToast(`Đã lưu "${item.productName.slice(0, 32)}..." vào Nguồn Của Tôi.`);
     } catch {
-      setSavedItemIds((prev) => [...prev, item.id]);
-      showToast('Đã lưu nguồn tin cậy vào danh mục theo dõi.');
+      showToast('Mất kết nối máy chủ khi lưu nguồn. Vui lòng thử lại.');
     }
   };
 
@@ -182,18 +186,18 @@ function SoGiaContent() {
   const handleSearch = async (searchTerm: string) => {
     if (!searchTerm.trim()) return;
     setLoading(true);
+    setApiError('');
     setVisibleCount(0);
     setProductsPage(1);
     setHoveredBarIndex(null);
 
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      const token = typeof window !== 'undefined' ? localStorage.getItem('sogia_token') : null;
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      const res = await fetch(`${API_BASE}/api/v1/so-gia/compare`, {
+      const res = await fetch(`${getApiBase()}/api/v1/so-gia/compare`, {
         method: 'POST',
         headers,
         body: JSON.stringify({ query: searchTerm })
@@ -208,22 +212,14 @@ function SoGiaContent() {
           setVisibleCount(0);
         }
       } else {
-        const fallback = generateFallbackData(searchTerm, isAuthenticated);
-        setResult(fallback);
-        if (fallback.found !== false && fallback.comparativeProducts && fallback.comparativeProducts.length > 0) {
-          startStaggeredReveal(fallback.comparativeProducts);
-        } else {
-          setVisibleCount(0);
-        }
+        setResult(null);
+        setVisibleCount(0);
+        setApiError(json?.message || `Không thể truy xuất dữ liệu từ máy chủ So Giá (HTTP ${res.status}).`);
       }
     } catch {
-      const fallback = generateFallbackData(searchTerm, isAuthenticated);
-      setResult(fallback);
-      if (fallback.found !== false && fallback.comparativeProducts && fallback.comparativeProducts.length > 0) {
-        startStaggeredReveal(fallback.comparativeProducts);
-      } else {
-        setVisibleCount(0);
-      }
+      setResult(null);
+      setVisibleCount(0);
+      setApiError('Không thể kết nối tới máy chủ So Giá để truy xuất nguồn hàng thực tế. Vui lòng thử lại.');
     } finally {
       setLoading(false);
     }
@@ -370,14 +366,6 @@ function SoGiaContent() {
             >
               Đăng Nhập Mở Khóa Top 3
             </Link>
-
-            <button
-              type="button"
-              onClick={() => loginWithDemo('user')}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-[#eef2f7] shadow-[3px_3px_7px_#d1d9e6,-3px_-3px_7px_#ffffff] hover:text-slate-900 active:shadow-[inset_2px_2px_4px_#d1d9e6] transition-all"
-            >
-              Thử Demo 1-Click
-            </button>
           </div>
         </div>
       ) : (
@@ -396,6 +384,28 @@ function SoGiaContent() {
               </p>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* API ERROR BANNER (REALTIME PRODUCTION STATE) */}
+      {apiError && !loading && (
+        <div className="bg-[#eef2f7] rounded-2xl p-5 shadow-[6px_6px_14px_#d1d9e6,-6px_-6px_14px_#ffffff] border border-rose-300/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center space-x-3 text-left">
+            <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-rose-700">Chưa thể đồng bộ dữ liệu thực tế</h4>
+              <p className="text-xs text-slate-600 mt-0.5">{apiError}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleSearch(queryInput || 'Máy hút bụi mini cầm tay 120W')}
+            className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500 transition-all shrink-0"
+          >
+            Thử Tải Lại
+          </button>
         </div>
       )}
 
@@ -581,14 +591,6 @@ function SoGiaContent() {
                             >
                               Đăng Nhập Mở Khóa
                             </Link>
-
-                            <button
-                              type="button"
-                              onClick={() => loginWithDemo('user')}
-                              className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_2px_2px_4px_#d1d9e6] transition-all whitespace-nowrap"
-                            >
-                              1-Click Demo
-                            </button>
                           </div>
                         </div>
                       </div>
@@ -1051,272 +1053,6 @@ function SoGiaContent() {
       />
     </div>
   );
-}
-
-// Fallback generator khi offline / backend đang khởi động - TUÂN THỦ ĐẠO ĐỨC THÔNG TIN (KHÔNG TỰ SUY DIỄN)
-function generateFallbackData(query: string, isAuthenticated: boolean) {
-  const clean = (query || '').trim().toLowerCase();
-
-  // 1. Nếu là URL: Chỉ chấp nhận các sàn TMĐT / Website chính hãng kiểm chứng
-  if (clean.startsWith('http://') || clean.startsWith('https://')) {
-    const isAccredited = [
-      'batdongsan.com.vn',
-      'chotot.com',
-      'meeyland.com',
-      'vinhomes.vn',
-      'oto.com.vn',
-      'bonbanh.com',
-      'toyota.com.vn',
-      'vinfastauto.com',
-      'honda.com.vn',
-      'yamaha-motor.com.vn',
-      'tongkhonongco.vn',
-      'thegioididong.com',
-      'cellphones.com.vn',
-      'fptshop.com.vn',
-      'shopee.vn',
-      'lazada.vn',
-      'tiki.vn',
-      'tiktok.com'
-    ].some((d) => clean.includes(d));
-
-    if (!isAccredited) {
-      return {
-        found: false,
-        verified: false,
-        searchQuery: query,
-        unverifiedReason: 'Đường link không thuộc danh mục sàn TMĐT, hãng sản xuất hoặc tổng kho được xác thực toàn quốc. SO GIÁ từ chối hiển thị dữ liệu không rõ nguồn gốc.',
-        suggestedQueries: [
-          'Máy hút bụi mini cầm tay 120W',
-          'Nồi chiên không dầu 6.5L',
-          'Căn hộ chung cư Vinhomes Grand Park',
-          'Toyota Corolla Cross 1.8V 2023',
-          'Xe máy Honda SH 160i ABS 2024',
-          'Máy kéo Yanmar EF494T'
-        ],
-        comparativeProducts: []
-      };
-    }
-  }
-
-  // 2. Kiểm tra từ khóa vô nghĩa, gõ phím bừa bãi (gibberish)
-  if (
-    clean.length < 3 ||
-    /^([a-z0-9])\1{3,}$/i.test(clean) ||
-    /^(asdf|qwer|zxcv|1234)/i.test(clean) ||
-    /^[^a-z0-9à-ỹ\s]+$/i.test(clean)
-  ) {
-    return {
-      found: false,
-      verified: false,
-      searchQuery: query,
-      unverifiedReason: 'Từ khóa tìm kiếm không hợp lệ hoặc không có ý nghĩa giao dịch thực tế. Vui lòng nhập tên tài sản, model hoặc dán link chính thống.',
-      suggestedQueries: [
-        'Máy hút bụi mini cầm tay 120W',
-        'Nồi chiên không dầu 6.5L',
-        'Tai nghe Bluetooth ANC',
-        'Căn hộ chung cư Vinhomes Grand Park',
-        'Toyota Corolla Cross 1.8V 2023',
-        'Xe máy Honda SH 160i ABS 2024',
-        'Máy kéo Yanmar EF494T'
-      ],
-      comparativeProducts: []
-    };
-  }
-
-  // 3. Phân loại danh mục thực tế
-  let basePrice = 420000;
-  let categoryName = 'Thiết bị & Gia dụng';
-  let detectedBrand = 'Chính Hãng';
-
-  if (clean.includes('vinhomes') || clean.includes('căn hộ') || clean.includes('bất động sản')) {
-    basePrice = 2450000000;
-    categoryName = 'Bất Động Sản';
-    detectedBrand = 'Vinhomes';
-  } else if (clean.includes('corolla') || clean.includes('toyota') || clean.includes('ô tô') || clean.includes('oto')) {
-    basePrice = 785000000;
-    categoryName = 'Xe Ô Tô';
-    detectedBrand = 'Toyota';
-  } else if (clean.includes('sh 160') || clean.includes('honda') || clean.includes('xe máy')) {
-    basePrice = 104000000;
-    categoryName = 'Xe Máy';
-    detectedBrand = 'Honda';
-  } else if (clean.includes('yanmar') || clean.includes('ef494') || clean.includes('máy kéo') || clean.includes('nông cơ')) {
-    basePrice = 185000000;
-    categoryName = 'Máy Nông Cơ';
-    detectedBrand = 'Yanmar';
-  } else if (clean.includes('tai nghe') || clean.includes('bluetooth') || clean.includes('điện thoại') || clean.includes('laptop')) {
-    basePrice = 1250000;
-    categoryName = 'Điện Tử & Công Nghệ';
-    detectedBrand = 'Sony / JBL';
-  }
-
-  const lowest90 = Math.round(basePrice * 0.75);
-  const highest90 = Math.round(basePrice * 1.35);
-
-  const priceHistory = [
-    { date: '2026-08-10', price: Math.round(basePrice * 0.78) },
-    { date: '2026-08-20', price: Math.round(basePrice * 0.8) },
-    { date: '2026-08-30', price: Math.round(basePrice * 0.79) },
-    { date: '2026-09-10', price: Math.round(basePrice * 0.82) },
-    { date: '2026-09-20', price: Math.round(basePrice * 0.92) },
-    { date: '2026-09-30', price: basePrice },
-    { date: '2026-10-10', price: highest90 },
-    { date: '2026-10-20', price: Math.round(basePrice * 1.28) },
-    { date: '2026-10-30', price: Math.round(basePrice * 1.08) },
-    { date: '2026-11-09', price: basePrice }
-  ];
-
-  const comparativeProducts = [
-    {
-      id: 'p-1',
-      rank: 1,
-      sourceType: 'WHOLESALE_LEVEL_1',
-      sourceTypeName: 'Kho Sỉ Cấp 1 (Chính Ngạch)',
-      sellerName: 'Tổng Kho Sỉ Toàn Quốc',
-      sellerBadge: 'Tổng Kho Sỉ',
-      productName: `${query} - Kiện Nguyên Thùng / Cung Cấp Trực Tiếp`,
-      price: isAuthenticated ? Math.round(basePrice * 0.58) : 0,
-      savings: isAuthenticated ? highest90 - Math.round(basePrice * 0.58) : 0,
-      savingsPercent: 45,
-      isLocked: !isAuthenticated,
-      lockReason: 'Khóa - Đăng nhập tài khoản để xem giá sỉ độc quyền',
-      productUrl: isAuthenticated ? '/api/v1/so-gia/redirect?target=kho_si' : undefined,
-      wholesalerLocation: isAuthenticated ? 'KCN Tân Bình, TP.HCM' : '🔒 Đăng nhập để xem',
-      contactHotline: isAuthenticated ? '0901.888.999' : '🔒 Đăng nhập để xem',
-      provenanceScore: 99,
-      sha256Proof: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-    },
-    {
-      id: 'p-2',
-      rank: 2,
-      sourceType: 'EXCLUSIVE_DISTRIBUTOR',
-      sourceTypeName: 'Tổng Kho Phân Phối Độc Quyền',
-      sellerName: 'Công Ty CP Thương Mại Đại Nam',
-      sellerBadge: 'Phân Phối Độc Quyền',
-      productName: `${query} - Bản Tiêu Chuẩn Xuất Xưởng`,
-      price: isAuthenticated ? Math.round(basePrice * 0.64) : 0,
-      savings: isAuthenticated ? highest90 - Math.round(basePrice * 0.64) : 0,
-      savingsPercent: 40,
-      isLocked: !isAuthenticated,
-      lockReason: 'Khóa - Đăng nhập tài khoản để xem giá',
-      productUrl: isAuthenticated ? '/api/v1/so-gia/redirect?target=dai_nam' : undefined,
-      wholesalerLocation: isAuthenticated ? 'Cầu Giấy, Hà Nội' : '🔒 Đăng nhập để xem',
-      contactHotline: isAuthenticated ? '0903.777.666' : '🔒 Đăng nhập để xem',
-      provenanceScore: 97,
-      sha256Proof: 'c2e4f8d9b1a03456789abcdef0123456789abcdef0123456789abcdef0123456'
-    },
-    {
-      id: 'p-3',
-      rank: 3,
-      sourceType: 'DIRECT_FACTORY',
-      sourceTypeName: 'Nhà Bán Sỉ Trực Tiếp Xưởng',
-      sellerName: 'Xưởng Sản Xuất & Lắp Ráp Linh Kiện',
-      sellerBadge: 'Xưởng Trực Tiếp',
-      productName: `${query} - Chiết Khấu Đại Lý Cấp 1`,
-      price: isAuthenticated ? Math.round(basePrice * 0.69) : 0,
-      savings: isAuthenticated ? highest90 - Math.round(basePrice * 0.69) : 0,
-      savingsPercent: 35,
-      isLocked: !isAuthenticated,
-      lockReason: 'Khóa - Đăng nhập tài khoản để xem giá',
-      productUrl: isAuthenticated ? '/api/v1/so-gia/redirect?target=xuong' : undefined,
-      wholesalerLocation: isAuthenticated ? 'KCN VSIP, Bình Dương' : '🔒 Đăng nhập để xem',
-      contactHotline: isAuthenticated ? '0912.345.678' : '🔒 Đăng nhập để xem',
-      provenanceScore: 96,
-      sha256Proof: 'f4b2a198fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8999'
-    },
-    {
-      id: 'p-4',
-      rank: 4,
-      sourceType: 'OFFICIAL_MALL',
-      sourceTypeName: 'Gian Hàng Mall Chính Hãng',
-      sellerName: 'Flagship Store Chính Thức',
-      sellerBadge: 'Mall Xác Thực',
-      productName: `${query} - Bản Chính Hãng Có Hóa Đơn VAT`,
-      price: Math.round(basePrice * 0.85),
-      savings: highest90 - Math.round(basePrice * 0.85),
-      savingsPercent: 20,
-      isLocked: false,
-      productUrl: '/api/v1/so-gia/redirect?target=mall',
-      wholesalerLocation: 'Toàn quốc',
-      contactHotline: 'Tổng đài Mall',
-      provenanceScore: 98,
-      sha256Proof: 'd1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2'
-    },
-    {
-      id: 'p-5',
-      rank: 5,
-      sourceType: 'AUTHORIZED_DEALER',
-      sourceTypeName: 'Đại Lý Ủy Quyền Cấp 2',
-      sellerName: 'Hệ Thống Bán Lẻ Hoàng Hà',
-      sellerBadge: 'Đại Lý Ủy Quyền',
-      productName: `${query} - Gói Bảo Hành Mở Rộng`,
-      price: Math.round(basePrice * 0.92),
-      savings: highest90 - Math.round(basePrice * 0.92),
-      savingsPercent: 14,
-      isLocked: false,
-      productUrl: '/api/v1/so-gia/redirect?target=daily',
-      wholesalerLocation: '15 chi nhánh',
-      contactHotline: '1900.2091',
-      provenanceScore: 94,
-      sha256Proof: 'a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5'
-    },
-    {
-      id: 'p-6',
-      rank: 6,
-      sourceType: 'MARKETPLACE_RETAIL',
-      sourceTypeName: 'Gian Hàng Sàn TMĐT Phổ Thông',
-      sellerName: 'Shop Tiêu Dùng Online 247',
-      sellerBadge: 'Gian Hàng Thường',
-      productName: `${query} - Giá Thị Trường Thường`,
-      price: basePrice,
-      savings: highest90 - basePrice,
-      savingsPercent: 6,
-      isLocked: false,
-      productUrl: '/api/v1/so-gia/redirect?target=shop_online',
-      wholesalerLocation: 'Hà Nội & TP.HCM',
-      provenanceScore: 91,
-      sha256Proof: 'b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3'
-    },
-    {
-      id: 'p-7',
-      rank: 7,
-      sourceType: 'OVERPRICED_STORE',
-      sourceTypeName: 'Gian Hàng Đội Giá (Nghi Vấn Giá Ảo)',
-      sellerName: 'Shop Thả Nổi Giá Niêm Yết',
-      sellerBadge: 'Cảnh Báo Giá Ảo',
-      productName: `${query} - Giá Ảo Trước Sale`,
-      price: highest90,
-      savings: 0,
-      savingsPercent: 0,
-      isLocked: false,
-      productUrl: '/api/v1/so-gia/redirect?target=overpriced',
-      wholesalerLocation: 'Không xác định',
-      provenanceScore: 75,
-      sha256Proof: 'c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4'
-    }
-  ];
-
-  return {
-    found: true,
-    verified: true,
-    searchQuery: query,
-    category: categoryName,
-    detectedBrand: detectedBrand,
-    productTitle: query,
-    currentMarketPrice: basePrice,
-    lowestPrice90Days: lowest90,
-    highestPrice90Days: highest90,
-    averagePrice90Days: Math.round(basePrice * 0.95),
-    fakeSaleDetected: true,
-    fakeSaleRiskLevel: 'HIGH',
-    fakeSaleReason: `Giá thị trường hiện tại (${Number(basePrice).toLocaleString('vi-VN')} đ) cao hơn 30% so với đáy 90 ngày. Có dấu hiệu nâng giá trước đợt khuyến mãi ảo.`,
-    priceHistory,
-    comparativeProducts,
-    userUnlocked: isAuthenticated,
-    totalSyncedSources: comparativeProducts.length,
-    syncedAt: new Date().toISOString()
-  };
 }
 
 export default function SoGiaPage() {

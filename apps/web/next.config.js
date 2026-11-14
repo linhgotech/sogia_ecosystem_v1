@@ -53,11 +53,14 @@ const nextConfig = {
   },
   // Rewrites chuyển tiếp request API sang Render Backend
   async rewrites() {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || process.env.INTERNAL_API_URL || 'http://localhost:4000';
+    const backendUrl =
+      process.env.NEXT_PUBLIC_API_URL ||
+      process.env.INTERNAL_API_URL ||
+      (process.env.VERCEL ? 'https://sogia-backend-api.onrender.com' : 'http://localhost:4000');
     return [
       {
         source: '/api/:path*',
-        destination: `${backendUrl}/api/:path*`,
+        destination: `${backendUrl.replace(/\/+$/, '')}/api/:path*`,
       },
     ];
   },

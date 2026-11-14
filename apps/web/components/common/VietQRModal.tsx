@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, CheckCircle, Copy, Loader2, Download, ShieldCheck, AlertCircle } from 'lucide-react';
+import { getApiBase } from '@/lib/api';
 
 interface VietQRModalProps {
   isOpen: boolean;
@@ -21,8 +22,6 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
   const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://sogia-ecosystem-api.onrender.com';
-
   useEffect(() => {
     if (!isOpen) {
       setStep('FORM');
@@ -34,7 +33,7 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
     if (step === 'QR' && orderData?.order_code) {
       const interval = setInterval(async () => {
         try {
-          const res = await fetch(`${API_BASE}/api/v1/valuation/orders/${orderData.order_code}`);
+          const res = await fetch(`${getApiBase()}/api/v1/valuation/orders/${orderData.order_code}`);
           const json = await res.json();
           if (json.status === 'success' && json.data.status === 'COMPLETED') {
             setOrderData((prev: any) => ({ ...prev, ...json.data }));
@@ -59,7 +58,7 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await fetch(`${API_BASE}/api/v1/valuation/dossier-orders`, {
+      const res = await fetch(`${getApiBase()}/api/v1/valuation/dossier-orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -77,14 +76,7 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
         setErrorMsg(json.message || 'Lỗi tạo đơn hàng');
       }
     } catch {
-      // Demo fallback mock order
-      const mockOrderCode = `SOGIA${Math.floor(100000 + Math.random() * 900000)}`;
-      setOrderData({
-        order_code: mockOrderCode,
-        amount: 150000,
-        vietqr_payload_url: `https://api.vietqr.io/image/970422-0901234567-compact2.jpg?amount=150000&addInfo=${mockOrderCode}&accountName=SOGIA%20ECOSYSTEM`
-      });
-      setStep('QR');
+      setErrorMsg('Không thể kết nối máy chủ tạo đơn hàng VietQR. Vui lòng thử lại.');
     } finally {
       setLoading(false);
     }
@@ -94,40 +86,6 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleSimulatePayment = async () => {
-    if (!orderData?.order_code) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`${API_BASE}/api/v1/webhooks/sepay-payment`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          content: `THANH TOAN DON HANG ${orderData.order_code}`,
-          transferAmount: 150000,
-          referenceCode: `SIMULATED_${Date.now()}`
-        })
-      });
-      const json = await res.json();
-      if (json.success) {
-        setOrderData((prev: any) => ({
-          ...prev,
-          status: 'COMPLETED',
-          e_invoice_code: json.eInvoiceCode
-        }));
-        setStep('SUCCESS');
-      }
-    } catch {
-      setOrderData((prev: any) => ({
-        ...prev,
-        status: 'COMPLETED',
-        e_invoice_code: `EINV-SOGIA-2026-${Math.floor(100000 + Math.random() * 900000)}`
-      }));
-      setStep('SUCCESS');
-    } finally {
-      setLoading(false);
-    }
   };
 
   return (
@@ -264,17 +222,6 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
               <Loader2 className="w-4 h-4 animate-spin text-amber-500" />
               <span>Đang lắng nghe Webhook ngân hàng thời gian thực (&lt; 2s)...</span>
             </div>
-
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={handleSimulatePayment}
-                disabled={loading}
-                className="text-xs text-amber-600 hover:text-amber-700 font-semibold underline"
-              >
-                [Sandbox Test] Nhấn để Giả lập SePAY Chuyển Khoản Thành Công
-              </button>
-            </div>
           </div>
         )}
 
@@ -299,7 +246,7 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
             </div>
 
             <a
-              href={`${API_BASE}/api/v1/valuation/orders/${orderData?.order_code}/download`}
+              href={`${getApiBase()}/api/v1/valuation/orders/${orderData?.order_code}/download`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-gradient-to-r from-emerald-500 to-teal-600 shadow-[3px_3px_8px_rgba(16,185,129,0.4),-3px_-3px_8px_#ffffff] hover:from-emerald-600 hover:to-teal-700 transition-all flex items-center justify-center"

@@ -193,12 +193,12 @@ export class AuthService {
   /**
    * Đăng ký tài khoản người dùng mới (kiểm tra email duy nhất toàn hệ thống)
    */
-  register(data: {
+  async register(data: {
     email: string;
     password: string;
     full_name: string;
     phone?: string;
-  }): { user: Omit<UserItem, 'password_hash' | 'salt'>; token: string } {
+  }): Promise<{ user: Omit<UserItem, 'password_hash' | 'salt'>; token: string }> {
     if (!data.email || !data.password || !data.full_name) {
       throw new Error('Vui lòng điền đầy đủ email, mật khẩu và họ tên.');
     }
@@ -213,12 +213,13 @@ export class AuthService {
       throw new Error('Mật khẩu tối thiểu phải từ 6 ký tự.');
     }
 
-    const user = storeService.createUser({
+    const user = await storeService.createUserAsync({
       email: cleanEmail,
       password: data.password,
       full_name: data.full_name.trim(),
       phone: data.phone,
-      role: 'USER'
+      role: 'USER',
+      is_verified: true
     });
 
     const token = this.generateToken(user);
@@ -229,11 +230,11 @@ export class AuthService {
   /**
    * Đăng nhập xác thực (tích hợp khóa tạm 5 giây + yêu cầu CAPTCHA khi sai quá 3 lần)
    */
-  login(
+  async login(
     email: string,
     plainPassword: string,
     options?: { captchaToken?: string; captchaAnswer?: string }
-  ): { user: Omit<UserItem, 'password_hash' | 'salt'>; token: string } {
+  ): Promise<{ user: Omit<UserItem, 'password_hash' | 'salt'>; token: string }> {
     if (!email || !plainPassword) {
       throw new Error('Vui lòng nhập email và mật khẩu.');
     }
@@ -276,7 +277,7 @@ export class AuthService {
       }
     }
 
-    const user = storeService.findUserByEmail(attemptKey);
+    const user = await storeService.findUserByEmailAsync(attemptKey);
     const isValid = user ? storeService.verifyPassword(user, plainPassword) : false;
 
     if (!user || !isValid) {
@@ -321,7 +322,7 @@ export class AuthService {
 
     // Đăng nhập thành công -> xóa lịch sử đếm sai
     this.loginAttempts.delete(attemptKey);
-    storeService.updateUserLastLogin(user.id);
+    await storeService.updateUserLastLoginAsync(user.id);
     const token = this.generateToken(user);
     const { password_hash, salt, ...safeUser } = user;
     return { user: safeUser, token };
@@ -346,7 +347,7 @@ export class AuthService {
   /**
    * Đặt lại mật khẩu mới bằng resetToken đã xác thực từ OTP
    */
-  resetPasswordWithToken(email: string, resetToken: string, newPassword: string): void {
+  async resetPasswordWithToken(email: string, resetToken: string, newPassword: string): Promise<void> {
     if (!newPassword || newPassword.length < 6) {
       throw new Error('Mật khẩu mới tối thiểu phải từ 6 ký tự.');
     }
@@ -376,22 +377,40 @@ export class AuthService {
     }
 
     this.consumedResetNonces.add(payload.nonce);
-    storeService.updateUserPassword(payload.userId, newPassword);
+    await storeService.updateUserPasswordAsync(payload.userId, newPassword);
     this.loginAttempts.delete(payload.email.toLowerCase().trim());
   }
 
   /**
    * Lấy thông tin user từ token
    */
-  getProfile(token: string): Omit<UserItem, 'password_hash' | 'salt'> | null {
+  async getProfile(token: string): Promise<Omit<UserItem, 'password_hash' | 'salt'> | null> {
     const payload = this.verifyToken(token);
     if (!payload) return null;
 
-    const user = storeService.findUserById(payload.userId);
+    const user = await storeService.findUserByIdAsync(payload.userId);
     if (!user) return null;
 
     const { password_hash, salt, ...safeUser } = user;
     return safeUser;
+  }
+
+  /**
+   * Cập nhật thông tin hồ sơ người dùng (Họ tên, Số điện thoại) đồng bộ Supabase
+   */
+  async updateProfile(
+    token: string,
+    patch: { full_name?: string; phone?: string }
+  ): Promise<{ user: Omit<UserItem, 'password_hash' | 'salt'>; token: string }> {
+    const payload = this.verifyToken(token);
+    if (!payload) {
+      throw new Error('Phiên đăng nhập không hợp lệ hoặc đã hết hạn.');
+    }
+
+    const updated = await storeService.updateUserProfileAsync(payload.userId, patch);
+    const refreshedToken = this.generateToken(updated);
+    const { password_hash, salt, ...safeUser } = updated;
+    return { user: safeUser, token: refreshedToken };
   }
 }
 

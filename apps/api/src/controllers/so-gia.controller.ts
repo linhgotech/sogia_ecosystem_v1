@@ -29,7 +29,7 @@ export class SoGiaController {
         const token = authHeader.split(' ')[1];
         const payload = authService.verifyToken(token);
         if (payload) {
-          currentUser = storeService.findUserById(payload.userId);
+          currentUser = await storeService.findUserByIdAsync(payload.userId);
         }
       }
 

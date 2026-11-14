@@ -15,7 +15,7 @@ export class AffiliateController {
 
   async getAllConfigs(req: Request, res: Response): Promise<void> {
     try {
-      const configs = affiliateService.getAllConfigs();
+      const configs = await affiliateService.getAllConfigs();
       const { items, pagination } = paginateList(configs, req.query.page, req.query.limit);
       res.status(200).json({ status: 'success', data: { configs: items, pagination } });
     } catch (err: any) {
@@ -30,7 +30,7 @@ export class AffiliateController {
         return;
       }
 
-      const created = affiliateService.createConfig(req.body);
+      const created = await affiliateService.createConfig(req.body);
       res.status(201).json({ status: 'success', data: created });
     } catch (err: any) {
       res.status(400).json({ status: 'error', message: err.message });
@@ -45,7 +45,7 @@ export class AffiliateController {
       }
 
       const { id } = req.params;
-      const updated = affiliateService.updateConfig(String(id), req.body);
+      const updated = await affiliateService.updateConfig(String(id), req.body);
       res.status(200).json({ status: 'success', data: updated });
     } catch (err: any) {
       res.status(400).json({ status: 'error', message: err.message });
@@ -60,7 +60,7 @@ export class AffiliateController {
       }
 
       const { id } = req.params;
-      affiliateService.deleteConfig(String(id));
+      await affiliateService.deleteConfig(String(id));
       res.status(200).json({ status: 'success', message: 'Đã xóa cấu hình affiliate.' });
     } catch (err: any) {
       res.status(400).json({ status: 'error', message: err.message });

@@ -1,11 +1,15 @@
 import crypto from 'crypto';
 import { UserSavedSourceItem } from '../types';
+import { dbSyncService } from './db-sync.service';
 
 export class SavedSourceService {
   private savedMap: Map<string, UserSavedSourceItem> = new Map(); // id -> item
 
   constructor() {
-    this.initDefaultSavedSources();
+    const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.JEST_WORKER_ID);
+    if (isTestEnv) {
+      this.initDefaultSavedSources();
+    }
   }
 
   private initDefaultSavedSources() {
@@ -53,7 +57,7 @@ export class SavedSourceService {
     }
   }
 
-  saveSource(userId: string, data: {
+  async saveSource(userId: string, data: {
     evidenceId: string;
     canonicalAssetId?: string;
     productName: string;
@@ -67,7 +71,26 @@ export class SavedSourceService {
     alertOnPriceChange?: boolean;
     provenanceScore?: number;
     sha256Proof?: string;
-  }): UserSavedSourceItem {
+  }): Promise<UserSavedSourceItem> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.upsertSavedSource({
+        userId,
+        evidenceId: data.evidenceId,
+        canonicalAssetId: data.canonicalAssetId || 'GENERAL',
+        productName: data.productName,
+        categoryId: data.categoryId,
+        sellerName: data.sellerName,
+        sourceUrl: data.sourceUrl,
+        savedPrice: data.savedPrice,
+        currentPrice: data.currentPrice,
+        userNotes: data.userNotes,
+        tags: data.tags,
+        alertOnPriceChange: data.alertOnPriceChange,
+        provenanceScore: data.provenanceScore,
+        sha256Proof: data.sha256Proof
+      });
+    }
+
     // Kiểm tra xem đã lưu chưa
     for (const item of this.savedMap.values()) {
       if (item.user_id === userId && item.evidence_id === data.evidenceId) {
@@ -78,7 +101,7 @@ export class SavedSourceService {
       }
     }
 
-    const id = `save-${Date.now()}`;
+    const id = crypto.randomUUID();
     const newItem: UserSavedSourceItem = {
       id,
       user_id: userId,
@@ -102,7 +125,11 @@ export class SavedSourceService {
     return newItem;
   }
 
-  getSavedSourcesByUser(userId: string): UserSavedSourceItem[] {
+  async getSavedSourcesByUser(userId: string): Promise<UserSavedSourceItem[]> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.listSavedSourcesByUser(userId);
+    }
+
     const list: UserSavedSourceItem[] = [];
     for (const item of this.savedMap.values()) {
       if (item.user_id === userId) {
@@ -112,13 +139,30 @@ export class SavedSourceService {
     return list.sort((a, b) => new Date(b.saved_at).getTime() - new Date(a.saved_at).getTime());
   }
 
-  deleteSavedSource(userId: string, savedId: string): boolean {
+  async deleteSavedSource(userId: string, savedId: string): Promise<boolean> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.deleteSavedSource(userId, savedId);
+    }
+
     const item = this.savedMap.get(savedId);
-    if (!item || item.user_id !== userId) return false;
-    return this.savedMap.delete(savedId);
+    if (item && item.user_id === userId) {
+      return this.savedMap.delete(savedId);
+    }
+
+    for (const [key, entry] of this.savedMap.entries()) {
+      if (entry.user_id === userId && entry.evidence_id === savedId) {
+        return this.savedMap.delete(key);
+      }
+    }
+    return false;
   }
 
-  bulkDeleteSavedSources(userId: string, savedIds: string[]): string[] {
+  async bulkDeleteSavedSources(userId: string, savedIds: string[]): Promise<string[]> {
+    if (dbSyncService.isEnabled) {
+      const deletedCount = await dbSyncService.bulkDeleteSavedSources(userId, savedIds);
+      return savedIds.slice(0, deletedCount);
+    }
+
     const deletedIds: string[] = [];
     for (const savedId of savedIds) {
       const item = this.savedMap.get(savedId);
@@ -131,7 +175,10 @@ export class SavedSourceService {
     return deletedIds;
   }
 
-  getAllSavedSourcesCount(): number {
+  async getAllSavedSourcesCount(): Promise<number> {
+    if (dbSyncService.isEnabled) {
+      return dbSyncService.countAllSavedSources();
+    }
     return this.savedMap.size;
   }
 }

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
+import { getApiBase } from '@/lib/api';
 import { ProofOfTruthModal } from '@/components/common/ProofOfTruthModal';
 import { OtpModal } from '@/components/common/OtpModal';
 import ConfirmModal, { ConfirmProgress } from '@/components/common/ConfirmModal';
@@ -27,11 +28,13 @@ import {
   Plus,
   CheckSquare,
   Square,
+  AlertCircle,
 } from 'lucide-react';
 
 export default function SavedSourcesPage() {
-  const { isAuthenticated, token, loginWithDemo } = useAuth();
+  const { isAuthenticated, token } = useAuth();
   const [savedSources, setSavedSources] = useState<any[]>([]);
+  const [fetchError, setFetchError] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -54,8 +57,6 @@ export default function SavedSourcesPage() {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(5);
 
-  const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://sogia-ecosystem-api.onrender.com';
-
   const categories = [
     { id: 'ALL', name: 'Tất Cả Nguồn', icon: Bookmark },
     { id: 'bat-dong-san', name: 'Bất Động Sản', icon: Building2 },
@@ -67,75 +68,32 @@ export default function SavedSourcesPage() {
   ];
 
   const fetchSavedSources = async () => {
-    setIsLoading(true);
-    try {
-      if (token) {
-        const res = await fetch(`${API_BASE}/api/v1/user/saved-sources`, {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        const json = await res.json();
-        if (res.ok && json.status === 'success') {
-          setSavedSources(json.data.savedSources || []);
-          return;
-        }
-      }
+    if (!isAuthenticated || !token) {
+      setSavedSources([]);
+      setFetchError('');
+      setIsLoading(false);
+      return;
+    }
 
-      // Fallback demo data
-      setSavedSources([
-        {
-          id: 'save-demo-01',
-          evidence_id: 'ev-bds-vh-01',
-          product_name: 'Căn Hộ Vinhomes Grand Park 2PN 68m2 Sổ Hồng Riêng',
-          category_id: 'bat-dong-san',
-          seller_name: 'Đại Lý F1 Vinhomes & CĐT',
-          source_url: 'https://batdongsan.com.vn/can-ho-vinhomes-grand-park',
-          saved_price: 2450000000,
-          current_price: 2450000000,
-          user_notes: 'Đã gọi ban quản lý check pháp lý: Sổ hồng sở hữu lâu dài, view công viên 36ha.',
-          tags: ['Bất Động Sản', 'Chung Cư', 'Đã Kiểm Chứng'],
-          alert_on_price_change: true,
-          provenance_score: 98,
-          sha256_proof: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-          saved_at: '2026-11-09T14:20:00Z',
+    setIsLoading(true);
+    setFetchError('');
+    try {
+      const res = await fetch(`${getApiBase()}/api/v1/user/saved-sources`, {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
         },
-        {
-          id: 'save-demo-02',
-          evidence_id: 'ev-car-cross-01',
-          product_name: 'Toyota Corolla Cross 1.8V 2023 Siêu Lướt 15.000km',
-          category_id: 'xe-o-to',
-          seller_name: 'Toyota Sure Xe Cũ Chính Hãng',
-          source_url: 'https://xe.chotot.com/toyota-corolla-cross-2023',
-          saved_price: 785000000,
-          current_price: 770000000,
-          user_notes: 'Lịch sử bảo dưỡng hãng đầy đủ 100%, sơn zin 98%, bao test hãng.',
-          tags: ['Xe Ô Tô', 'Toyota Cross', 'Bao Test Hãng'],
-          alert_on_price_change: true,
-          provenance_score: 95,
-          sha256_proof: 'c2e4f8d9b1a03456789abcdef0123456789abcdef0123456789abcdef0123456',
-          saved_at: '2026-11-10T09:15:00Z',
-        },
-        {
-          id: 'save-demo-03',
-          evidence_id: 'ev-moto-sh-01',
-          product_name: 'Honda SH 160i Phanh ABS 2024 Bản Thể Thao Xám Xi Măng',
-          category_id: 'xe-may',
-          seller_name: 'Hệ Thống HEAD Phát Tiến',
-          source_url: 'https://www.honda.com.vn/xe-may/san-pham/sh-160i',
-          saved_price: 104000000,
-          current_price: 102500000,
-          user_notes: 'Bao gồm giấy tờ lăn bánh TP.HCM, tặng gói bảo hiểm cứu hộ 2 năm.',
-          tags: ['Xe Máy', 'Honda SH', 'HEAD Chính Hãng'],
-          alert_on_price_change: true,
-          provenance_score: 99,
-          sha256_proof: 'f4b2a198fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8999',
-          saved_at: '2026-11-10T11:00:00Z',
-        },
-      ]);
+      });
+      const json = await res.json();
+      if (res.ok && json.status === 'success') {
+        setSavedSources(json.data.savedSources || []);
+      } else {
+        setSavedSources([]);
+        setFetchError(json.message || `Không thể tải danh sách nguồn đã lưu (HTTP ${res.status}).`);
+      }
     } catch {
-      // Local fallback
+      setSavedSources([]);
+      setFetchError('Không thể kết nối máy chủ để đồng bộ nguồn đã lưu từ Database.');
     } finally {
       setIsLoading(false);
     }
@@ -216,20 +174,33 @@ export default function SavedSourcesPage() {
   };
 
   const handleConfirmDelete = async () => {
+    if (!token) {
+      setToast({
+        type: 'error',
+        title: 'Chưa xác thực phiên',
+        message: 'Vui lòng đăng nhập lại để đồng bộ thao tác xóa lên Database.',
+      });
+      return;
+    }
+
     setIsDeleting(true);
     try {
       if (deleteDialog.mode === 'single' && deleteDialog.targetId) {
         const targetId = deleteDialog.targetId;
-        setDeleteProgress({ current: 0, total: 1, label: 'Đang xóa nguồn khỏi hệ thống...' });
-        if (token) {
-          try {
-            await fetch(`${API_BASE}/api/v1/user/saved-sources/${targetId}`, {
-              method: 'DELETE',
-              headers: { Authorization: `Bearer ${token}` },
-            });
-          } catch {
-            // fallback local removal
-          }
+        setDeleteProgress({ current: 0, total: 1, label: 'Đang xóa nguồn khỏi Database...' });
+        const res = await fetch(`${getApiBase()}/api/v1/user/saved-sources/${targetId}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => null);
+          setDeleteDialog({ isOpen: false, mode: 'single' });
+          setToast({
+            type: 'error',
+            title: 'Lỗi xóa nguồn',
+            message: errJson?.message || 'Không thể xóa nguồn trên máy chủ. Vui lòng thử lại.',
+          });
+          return;
         }
         setDeleteProgress({ current: 1, total: 1, label: 'Đã xóa hoàn tất!' });
         await new Promise((r) => setTimeout(r, 180));
@@ -239,30 +210,40 @@ export default function SavedSourcesPage() {
         setToast({
           type: 'success',
           title: 'Đã xóa nguồn',
-          message: 'Đã gỡ nguồn tin cậy khỏi danh mục theo dõi.',
+          message: 'Đã gỡ nguồn tin cậy khỏi danh mục theo dõi trên Database.',
         });
       } else if (deleteDialog.mode === 'bulk' && selectedIds.length > 0) {
         const idsToDelete = [...selectedIds];
         const total = idsToDelete.length;
         const batchSize = total <= 6 ? 1 : Math.ceil(total / 5);
         let processed = 0;
+        const deletedIds: string[] = [];
 
         for (let i = 0; i < total; i += batchSize) {
           const chunk = idsToDelete.slice(i, i + batchSize);
-          if (token) {
-            try {
-              await fetch(`${API_BASE}/api/v1/user/saved-sources/bulk-delete`, {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({ ids: chunk }),
-              });
-            } catch {
-              // ignore network fallback
+          const res = await fetch(`${getApiBase()}/api/v1/user/saved-sources/bulk-delete`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ ids: chunk }),
+          });
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => null);
+            if (deletedIds.length > 0) {
+              setSavedSources((prev) => prev.filter((item) => !deletedIds.includes(item.id)));
+              setSelectedIds((prev) => prev.filter((id) => !deletedIds.includes(id)));
             }
+            setDeleteDialog({ isOpen: false, mode: 'bulk' });
+            setToast({
+              type: 'error',
+              title: 'Lỗi xóa nhiều nguồn',
+              message: errJson?.message || 'Không thể hoàn tất đồng bộ xóa trên Database.',
+            });
+            return;
           }
+          deletedIds.push(...chunk);
           processed += chunk.length;
           setDeleteProgress({
             current: processed,
@@ -276,15 +257,22 @@ export default function SavedSourcesPage() {
         }
 
         await new Promise((r) => setTimeout(r, 220));
-        setSavedSources((prev) => prev.filter((item) => !idsToDelete.includes(item.id)));
+        setSavedSources((prev) => prev.filter((item) => !deletedIds.includes(item.id)));
         setSelectedIds([]);
         setDeleteDialog({ isOpen: false, mode: 'bulk' });
         setToast({
           type: 'success',
           title: 'Xóa nhiều nguồn thành công',
-          message: `Đã xóa ${total} nguồn khỏi danh mục theo dõi của bạn.`,
+          message: `Đã xóa ${deletedIds.length} nguồn khỏi danh mục theo dõi trên Database.`,
         });
       }
+    } catch {
+      setDeleteDialog((prev) => ({ ...prev, isOpen: false }));
+      setToast({
+        type: 'error',
+        title: 'Lỗi kết nối máy chủ',
+        message: 'Không thể kết nối tới Database để xóa nguồn đã chọn.',
+      });
     } finally {
       setIsDeleting(false);
       setDeleteProgress(null);
@@ -319,13 +307,12 @@ export default function SavedSourcesPage() {
               Đăng Nhập / Nhận Mã OTP Gmail
             </button>
 
-            <button
-              type="button"
-              onClick={() => loginWithDemo('user')}
-              className="w-full py-3 px-4 rounded-xl font-semibold text-xs text-slate-600 bg-[#eef2f7] shadow-[3px_3px_8px_#d1d9e6,-3px_-3px_8px_#ffffff] active:shadow-[inset_2px_2px_4px_#d1d9e6] transition-all"
+            <Link
+              href="/login"
+              className="block w-full py-3 px-4 rounded-xl font-semibold text-xs text-slate-700 bg-[#eef2f7] shadow-[3px_3px_8px_#d1d9e6,-3px_-3px_8px_#ffffff] hover:text-amber-600 active:shadow-[inset_2px_2px_4px_#d1d9e6] transition-all"
             >
-              Trải Nghiệm Nhanh Bằng Tài Khoản Demo
-            </button>
+              Đăng Nhập Bằng Email &amp; Mật Khẩu
+            </Link>
           </div>
         </div>
 
@@ -359,6 +346,22 @@ export default function SavedSourcesPage() {
           <span>So Giá Nguồn Mới</span>
         </Link>
       </div>
+
+      {fetchError && (
+        <div className="bg-[#eef2f7] rounded-2xl p-4 shadow-[5px_5px_12px_#d1d9e6,-5px_-5px_12px_#ffffff] border border-rose-300/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center space-x-2.5 text-rose-700 text-xs font-semibold">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{fetchError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={fetchSavedSources}
+            className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[2px_2px_6px_rgba(245,158,11,0.4)] hover:from-amber-500 hover:to-orange-500 shrink-0"
+          >
+            Thử Tải Lại
+          </button>
+        </div>
+      )}
 
       {/* FILTER & SEARCH BAR */}
       <div className="bg-[#eef2f7] rounded-[24px] p-4 sm:p-5 shadow-[6px_6px_14px_#d1d9e6,-6px_-6px_14px_#ffffff] border border-white/50 space-y-4">

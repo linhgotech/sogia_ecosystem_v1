@@ -6,12 +6,12 @@ export class OtpController {
     try {
       const { email, purpose } = req.body;
       const validPurpose = purpose || 'LOGIN';
-      const result = otpService.requestOtp(email, validPurpose);
+      const result = await otpService.requestOtp(email, validPurpose);
 
       res.status(200).json({
         status: 'success',
         message: result.message,
-        previewOtp: result.previewOtp
+        ...(result.previewOtp ? { previewOtp: result.previewOtp } : {})
       });
     } catch (err: any) {
       res.status(400).json({
@@ -25,7 +25,7 @@ export class OtpController {
     try {
       const { email, otp, purpose, full_name } = req.body;
       const validPurpose = purpose || 'LOGIN';
-      const result = otpService.verifyOtp(email, otp, validPurpose, full_name);
+      const result = await otpService.verifyOtp(email, otp, validPurpose, full_name);
 
       res.status(200).json({
         status: 'success',

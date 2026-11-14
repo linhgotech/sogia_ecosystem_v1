@@ -33,3 +33,11 @@ services:
         value: "https://sogia.vn,https://valdex.vn,https://*.vercel.app,http://localhost:3000"
       - key: JWT_SECRET
         generateValue: true
+      - key: ADMIN_BOOTSTRAP_EMAIL
+        sync: false # Email tài khoản Admin khởi tạo ban đầu (tùy chọn)
+      - key: ADMIN_BOOTSTRAP_PASSWORD
+        sync: false # Mật khẩu Admin khởi tạo ban đầu (tùy chọn)
+      - key: RESEND_API_KEY
+        sync: false # API Key Resend để gửi OTP qua Email thực tế (tùy chọn)
+      - key: EMAIL_FROM
+        sync: false # Địa chỉ người gửi Email OTP (mặc định SO GIÁ <no-reply@sogia.vn>)

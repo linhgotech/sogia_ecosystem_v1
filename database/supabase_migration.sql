@@ -156,17 +156,27 @@ CREATE INDEX IF NOT EXISTS idx_affiliate_platform ON affiliate_configurations(pl
 CREATE TABLE IF NOT EXISTS user_saved_sources (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    evidence_id UUID NOT NULL REFERENCES market_evidence(id) ON DELETE CASCADE,
-    canonical_asset_id UUID NOT NULL REFERENCES canonical_assets(id) ON DELETE CASCADE,
+    evidence_id UUID REFERENCES market_evidence(id) ON DELETE SET NULL,
+    canonical_asset_id UUID REFERENCES canonical_assets(id) ON DELETE SET NULL,
+    evidence_key VARCHAR(200),
+    canonical_sku_id VARCHAR(150),
+    product_name TEXT,
+    category_id VARCHAR(50),
+    seller_name VARCHAR(255),
+    source_url TEXT,
     saved_price NUMERIC(18, 2) NOT NULL,
+    current_price NUMERIC(18, 2),
+    provenance_score INT DEFAULT 90,
+    sha256_proof VARCHAR(128),
     user_notes TEXT,
     tags TEXT[] DEFAULT ARRAY[]::TEXT[],
     alert_on_price_change BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(user_id, evidence_id)
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX IF NOT EXISTS idx_saved_sources_user ON user_saved_sources(user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_saved_sources_user_evidence_key
+    ON user_saved_sources(user_id, evidence_key) WHERE evidence_key IS NOT NULL;
 
 -- -------------------------------------------------------------
 -- 8. BẢNG NHẬT KÝ TRUY VẾT & CHỨNG LÝ ĐẠO ĐỨC (AUDIT PROVENANCE LOGS)
@@ -195,7 +205,8 @@ CREATE TABLE IF NOT EXISTS valuation_orders (
     appraiser_email VARCHAR(255) NOT NULL,
     appraiser_phone VARCHAR(50),
     appraiser_org VARCHAR(255),
-    target_canonical_asset_id UUID NOT NULL REFERENCES canonical_assets(id),
+    target_canonical_asset_id UUID REFERENCES canonical_assets(id) ON DELETE SET NULL,
+    sku_code VARCHAR(150),
     amount NUMERIC(12, 2) NOT NULL DEFAULT 150000.00,
     payment_status VARCHAR(30) DEFAULT 'PENDING' CHECK (payment_status IN ('PENDING', 'COMPLETED', 'UNDERPAID', 'CANCELLED')),
     sepay_transaction_id VARCHAR(100),
@@ -211,12 +222,32 @@ CREATE INDEX IF NOT EXISTS idx_valuation_orders_code ON valuation_orders(order_c
 CREATE INDEX IF NOT EXISTS idx_valuation_orders_status ON valuation_orders(payment_status);
 
 -- -------------------------------------------------------------
+-- 10. BẢNG NHẬT KÝ QUÉT SO GIÁ THỰC TẾ (SO GIA SCAN LOGS)
+-- -------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS so_gia_scan_logs (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    search_query TEXT NOT NULL,
+    category_id VARCHAR(50),
+    products_synced INT NOT NULL DEFAULT 0,
+    fake_sale_detected BOOLEAN DEFAULT FALSE,
+    lowest_price NUMERIC(18, 2) NOT NULL DEFAULT 0.00,
+    highest_price NUMERIC(18, 2) NOT NULL DEFAULT 0.00,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_so_gia_scans_created ON so_gia_scan_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_so_gia_scans_user ON so_gia_scan_logs(user_id);
+
+-- -------------------------------------------------------------
 -- ROW LEVEL SECURITY (RLS) POLICIES TRÊN SUPABASE
 -- -------------------------------------------------------------
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_saved_sources ENABLE ROW LEVEL SECURITY;
 ALTER TABLE valuation_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_otps ENABLE ROW LEVEL SECURITY;
+ALTER TABLE so_gia_scan_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE affiliate_configurations ENABLE ROW LEVEL SECURITY;
 
 -- 1. Quyền đọc công khai cho danh mục và nguồn thị trường đã kiểm chứng
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
@@ -239,3 +270,14 @@ CREATE POLICY "Users can manage own saved sources" ON user_saved_sources
 -- 3. Quyền đọc đơn hàng của người mua
 CREATE POLICY "Appraisers can view own orders" ON valuation_orders
     FOR SELECT USING (appraiser_email = auth.email());
+
+-- 4. Quyền đọc/cập nhật hồ sơ của chính người dùng
+CREATE POLICY "Users can view own profile" ON users
+    FOR SELECT USING (auth.uid() = id);
+
+CREATE POLICY "Users can update own profile" ON users
+    FOR UPDATE USING (auth.uid() = id);
+
+-- 5. Quyền đọc công khai cấu hình affiliate đang hoạt động
+CREATE POLICY "Allow public read active affiliate configs" ON affiliate_configurations
+    FOR SELECT USING (is_active = TRUE);

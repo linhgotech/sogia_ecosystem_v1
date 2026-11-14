@@ -183,8 +183,8 @@ export class SoGiaService {
       };
     });
 
-    // Ghi log tra cứu để đối soát trên Dashboard Admin
-    storeService.saveScanLog({
+    // Ghi log tra cứu thực tế vào Database (Supabase / Store)
+    await storeService.saveScanLogAsync({
       user_id: currentUser ? currentUser.id : undefined,
       search_query: input || productTitle,
       category_id: category,

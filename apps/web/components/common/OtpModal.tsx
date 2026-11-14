@@ -178,7 +178,7 @@ export function OtpModal({
             {previewOtp && (
               <div className="p-3 bg-amber-50/90 border border-amber-200 rounded-2xl text-center">
                 <span className="text-[11px] text-amber-800 font-semibold uppercase tracking-wider">
-                  Mã OTP Demo Trải Nghiệm Nhanh:
+                  Mã Xác Thực Tạm Thời (Chưa cấu hình SMTP):
                 </span>
                 <div className="text-xl font-mono font-black text-amber-600 tracking-widest mt-0.5">
                   {previewOtp}

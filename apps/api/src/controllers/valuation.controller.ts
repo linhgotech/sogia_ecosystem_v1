@@ -47,7 +47,7 @@ export class ValuationController {
         return;
       }
 
-      const order = storeService.createOrder({
+      const order = await storeService.createOrderAsync({
         sku_code,
         appraiser_email,
         appraiser_phone,
@@ -88,7 +88,7 @@ export class ValuationController {
   async getOrderStatus(req: Request, res: Response): Promise<void> {
     try {
       const orderCode = String(req.params.orderCode || '');
-      const order = storeService.findOrder(orderCode);
+      const order = await storeService.findOrderAsync(orderCode);
 
       if (!order) {
         res.status(404).json({
@@ -135,7 +135,7 @@ export class ValuationController {
       const orderCode = String(req.params.orderCode || '');
       const token = String(req.query.token || '');
 
-      const order = storeService.findOrder(orderCode);
+      const order = await storeService.findOrderAsync(orderCode);
 
       if (!order) {
         res.status(404).send('Không tìm thấy đơn hàng.');
