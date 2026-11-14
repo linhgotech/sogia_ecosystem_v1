@@ -68,7 +68,7 @@ export default function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-[80] overflow-y-auto bg-slate-900/45 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
@@ -76,10 +76,11 @@ export default function ConfirmModal({
         if (!isLoading) onCancel();
       }}
     >
-      <div
-        className="w-full max-w-md bg-[#eef2f7] rounded-[28px] p-6 sm:p-7 shadow-[12px_12px_28px_rgba(163,177,198,0.65),-10px_-10px_24px_rgba(255,255,255,0.85)] border border-white/60 space-y-5"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="min-h-full flex items-center justify-center py-4">
+        <div
+          className="w-full max-w-md bg-[#eef2f7] rounded-[28px] p-5 sm:p-7 shadow-[12px_12px_28px_rgba(163,177,198,0.65),-10px_-10px_24px_rgba(255,255,255,0.85)] border border-white/60 space-y-5"
+          onClick={(e) => e.stopPropagation()}
+        >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
@@ -166,6 +167,7 @@ export default function ConfirmModal({
             {isLoading ? 'Đang xử lý...' : confirmText}
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

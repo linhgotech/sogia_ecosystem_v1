@@ -62,8 +62,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-[85vh] flex flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-[#eef2f7] rounded-[28px] p-8 sm:p-10 shadow-[10px_10px_22px_#d1d9e6,-10px_-10px_22px_#ffffff] space-y-6 border border-white/40">
+    <div className="min-h-[85vh] flex flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-12">
+      <div className="w-full max-w-md bg-[#eef2f7] rounded-[28px] p-5 sm:p-10 shadow-[10px_10px_22px_#d1d9e6,-10px_-10px_22px_#ffffff] space-y-6 border border-white/40">
         {/* HEADER: Đổi text REGISTER -> TẠO TÀI KHOẢN & bỏ text TẠO TÀI KHOẢN bên phải */}
         <div className="flex items-center space-x-3 border-b border-[#d1d9e6]/50 pb-4">
           <div className="w-9 h-9 rounded-full bg-[#eef2f7] shadow-[3px_3px_7px_#d1d9e6,-3px_-3px_7px_#ffffff] flex items-center justify-center text-amber-500 font-bold shrink-0">

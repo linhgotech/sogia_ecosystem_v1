@@ -81,7 +81,7 @@ export default function AssetDetailPage() {
     <article className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 space-y-10">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* BREADCRUMB */}
-        <nav className="flex items-center space-x-2 text-xs text-slate-500">
+        <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
           <Link href="/" className="hover:text-amber-600 transition-colors">Trang chủ</Link>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
           <span className="capitalize">{category}</span>
@@ -90,8 +90,8 @@ export default function AssetDetailPage() {
         </nav>
 
         {/* HEADER SECTION - NEUMORPHIC LIGHT */}
-        <header className="bg-[#eef2f7] rounded-[24px] p-6 sm:p-8 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="space-y-3">
+        <header className="bg-[#eef2f7] rounded-[24px] p-5 sm:p-8 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div className="space-y-3 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#eef2f7] text-amber-600 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]">
                 <ShieldCheck className="w-4 h-4 mr-1 text-amber-500" />
@@ -107,7 +107,7 @@ export default function AssetDetailPage() {
               <span className="text-xs text-slate-400">Khảo sát ngày: {new Date().toLocaleDateString('vi-VN')}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black text-slate-800 tracking-tight">
+            <h1 className="text-2xl sm:text-4xl font-black text-slate-800 tracking-tight break-words">
               Hồ Sơ So Sánh: {asset.canonical_name}
             </h1>
 
@@ -122,27 +122,27 @@ export default function AssetDetailPage() {
 
           <button
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-xs sm:text-sm font-black text-white bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-orange-500 shadow-[4px_4px_12px_rgba(245,158,11,0.4),-4px_-4px_12px_#ffffff] active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all shrink-0"
+            className="w-full md:w-auto inline-flex items-center justify-center px-5 sm:px-6 py-3.5 rounded-xl text-xs sm:text-sm font-black text-white text-center bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-orange-500 shadow-[4px_4px_12px_rgba(245,158,11,0.4),-4px_-4px_12px_#ffffff] active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all shrink-0"
           >
-            <Download className="w-4 h-4 mr-2" />
-            Tải Hồ Sơ Kiểm Toán (PDF) - 150.000 đ
+            <Download className="w-4 h-4 mr-2 shrink-0" />
+            <span>Tải Hồ Sơ Kiểm Toán (PDF) - 150.000 đ</span>
           </button>
         </header>
 
         {/* TARGET ASSET SPECIFICATIONS MATRIX */}
-        <section className="bg-[#eef2f7] rounded-[24px] p-6 shadow-[6px_6px_14px_#d1d9e6,-6px_-6px_14px_#ffffff] border border-white/50 space-y-4">
+        <section className="bg-[#eef2f7] rounded-[24px] p-5 sm:p-6 shadow-[6px_6px_14px_#d1d9e6,-6px_-6px_14px_#ffffff] border border-white/50 space-y-4">
           <h2 className="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center">
-            <FileText className="w-4 h-4 mr-2 text-teal-600" />
-            Quy Chuẩn Kỹ Thuật Gốc (Nhà Sản Xuất {asset.brand_name})
+            <FileText className="w-4 h-4 mr-2 text-teal-600 shrink-0" />
+            <span>Quy Chuẩn Kỹ Thuật Gốc (Nhà Sản Xuất {asset.brand_name})</span>
           </h2>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-xs">
             {Object.entries(asset.technical_specs || {}).map(([key, val]) => (
-              <div key={key} className="bg-[#eef2f7] p-3 rounded-xl shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff]">
+              <div key={key} className="bg-[#eef2f7] p-3 rounded-xl shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] min-w-0">
                 <span className="text-slate-400 uppercase tracking-wider block mb-1 text-[10px]">
                   {key.replace(/_/g, ' ')}
                 </span>
-                <span className="text-slate-800 font-bold font-mono text-sm">{String(val)}</span>
+                <span className="text-slate-800 font-bold font-mono text-sm break-words">{String(val)}</span>
               </div>
             ))}
           </div>
@@ -150,10 +150,10 @@ export default function AssetDetailPage() {
 
         {/* 3 COMPARABLE ASSETS GRID */}
         <section className="space-y-4">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
             <h2 className="text-lg font-black text-slate-800 flex items-center">
-              <QrCode className="w-5 h-5 mr-2 text-amber-500" />
-              {String(asset.evidences.length).padStart(2, '0')} Bằng Chứng Tài Sản So Sánh Thu Thập Độc Lập
+              <QrCode className="w-5 h-5 mr-2 text-amber-500 shrink-0" />
+              <span>{String(asset.evidences.length).padStart(2, '0')} Bằng Chứng Tài Sản So Sánh Thu Thập Độc Lập</span>
             </h2>
             <span className="text-xs text-slate-500">
               Độ tương đồng kỹ thuật: <strong className="text-emerald-700 font-mono">≥ 95%</strong>
@@ -199,18 +199,18 @@ export default function AssetDetailPage() {
         </div>
 
         {/* BOTTOM CTA BAR */}
-        <div className="bg-[#eef2f7] rounded-[24px] p-8 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border-2 border-amber-400/50 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div>
+        <div className="bg-[#eef2f7] rounded-[24px] p-5 sm:p-8 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border-2 border-amber-400/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
+          <div className="min-w-0">
             <h3 className="text-lg font-black text-slate-800 mb-1">
               Bạn Cần Toàn Bộ Hồ Sơ Kiểm Toán Bản Đầy Đủ?
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 leading-relaxed">
               Mở khóa tức thì qua VietQR (150.000 VNĐ) • Tải ngay file PDF có mã QR đối soát • Tự động gửi hóa đơn điện tử VAT 0%.
             </p>
           </div>
           <button
             onClick={() => setModalOpen(true)}
-            className="px-6 py-3.5 rounded-xl text-xs font-black uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all whitespace-nowrap"
+            className="w-full md:w-auto px-5 sm:px-6 py-3.5 rounded-xl text-xs font-black uppercase tracking-wider text-white text-center bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all whitespace-normal sm:whitespace-nowrap shrink-0"
           >
             Quét VietQR Tải Báo Cáo Ngay
           </button>

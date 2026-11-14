@@ -12,9 +12,9 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#eef2f7] shadow-[0_4px_16px_rgba(209,217,230,0.6)] border-b border-white/60">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[64px] py-2.5 flex items-center justify-between gap-2 sm:gap-4">
         {/* BRAND LOGO 3D & SLOGAN */}
-        <div className="flex items-center space-x-6">
+        <div className="flex items-center space-x-3 sm:space-x-6 min-w-0">
           <BrandLogo size="md" />
 
           {/* MAIN 3 CORE PILLARS */}

@@ -468,12 +468,12 @@ export default function SavedSourcesPage() {
               return (
                 <div
                   key={item.id}
-                  className={`bg-[#eef2f7] rounded-2xl p-5 shadow-[6px_6px_14px_#d1d9e6,-6px_-6px_14px_#ffffff] border transition-all hover:shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] space-y-4 ${
+                  className={`bg-[#eef2f7] rounded-2xl p-4 sm:p-5 overflow-hidden shadow-[6px_6px_14px_#d1d9e6,-6px_-6px_14px_#ffffff] border transition-all hover:shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] space-y-4 ${
                     isChecked ? 'border-amber-400 ring-2 ring-amber-300/40' : 'border-white/50'
                   }`}
                 >
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="flex items-start gap-3">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => toggleSelectId(item.id)}
@@ -487,24 +487,24 @@ export default function SavedSourcesPage() {
                         )}
                       </button>
 
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                             {item.category_id}
                           </span>
                           <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center">
-                            <ShieldCheck className="w-3 h-3 mr-1" />
+                            <ShieldCheck className="w-3 h-3 mr-1 shrink-0" />
                             Trust Score: {item.provenance_score || 95}/100
                           </span>
                           {item.alert_on_price_change && (
                             <span className="text-[10px] font-semibold text-slate-500 flex items-center">
-                              <Bell className="w-3 h-3 mr-0.5 text-amber-500" />
+                              <Bell className="w-3 h-3 mr-0.5 text-amber-500 shrink-0" />
                               Giám sát giá: BẬT
                             </span>
                           )}
                         </div>
-                        <h3 className="text-base font-bold text-slate-800">{item.product_name}</h3>
-                        <p className="text-xs text-slate-500">
+                        <h3 className="text-base font-bold text-slate-800 break-words">{item.product_name}</h3>
+                        <p className="text-xs text-slate-500 break-words">
                           Đơn vị phân phối: <strong className="text-slate-700">{item.seller_name}</strong>
                         </p>
                       </div>
@@ -512,12 +512,12 @@ export default function SavedSourcesPage() {
 
                     <div className="text-left md:text-right shrink-0 pl-11 md:pl-0">
                       <span className="text-[10px] text-slate-400 block font-medium">Giá lúc lưu nguồn:</span>
-                      <div className="text-xl font-black font-mono text-slate-800">
+                      <div className="text-xl font-black font-mono text-slate-800 whitespace-nowrap">
                         {Number(item.current_price).toLocaleString('vi-VN')} đ
                       </div>
                       {hasDropped && (
                         <span className="text-[11px] font-bold text-emerald-600 flex items-center md:justify-end">
-                          <TrendingDown className="w-3.5 h-3.5 mr-0.5" />
+                          <TrendingDown className="w-3.5 h-3.5 mr-0.5 shrink-0" />
                           Giảm {diff.toLocaleString('vi-VN')} đ so với ban đầu
                         </span>
                       )}
@@ -526,14 +526,14 @@ export default function SavedSourcesPage() {
 
                   {/* USER PERSONAL NOTES & TAGS */}
                   <div className="p-3 rounded-xl bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] text-xs space-y-2">
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2 min-w-0">
                       <span className="text-slate-400 font-semibold text-[11px] shrink-0">Ghi chú cá nhân:</span>
-                      <span className="text-slate-700 italic">{item.user_notes || 'Chưa có ghi chú.'}</span>
+                      <span className="text-slate-700 italic min-w-0 break-words">{item.user_notes || 'Chưa có ghi chú.'}</span>
                     </div>
 
                     {item.tags && item.tags.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        <Tag className="w-3 h-3 text-slate-400 mr-0.5" />
+                        <Tag className="w-3 h-3 text-slate-400 mr-0.5 shrink-0" />
                         {item.tags.map((tag: string, idx: number) => (
                           <span
                             key={idx}
@@ -561,27 +561,27 @@ export default function SavedSourcesPage() {
                           sha256Proof: item.sha256_proof,
                         })
                       }
-                      className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eef2f7] shadow-[2px_2px_4px_#d1d9e6,-2px_-2px_4px_#ffffff] active:shadow-[inset_1px_1px_2px_#d1d9e6]"
+                      className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eef2f7] shadow-[2px_2px_4px_#d1d9e6,-2px_-2px_4px_#ffffff] active:shadow-[inset_1px_1px_2px_#d1d9e6] shrink-0"
                     >
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                       <span>Xem Chứng Lý SHA-256</span>
                     </button>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                       <a
                         href={item.source_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_7px_rgba(245,158,11,0.4),-3px_-3px_7px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_7px_rgba(245,158,11,0.4),-3px_-3px_7px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all flex items-center gap-1.5 whitespace-nowrap"
                       >
                         <span>Mở Nguồn Gốc</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                       </a>
 
                       <button
                         type="button"
                         onClick={() => openSingleDeleteModal(item)}
-                        className="p-2 rounded-xl text-slate-400 hover:text-rose-600 bg-[#eef2f7] shadow-[2px_2px_4px_#d1d9e6,-2px_-2px_4px_#ffffff] active:shadow-[inset_1px_1px_2px_#d1d9e6] transition-all"
+                        className="p-2 rounded-xl text-slate-400 hover:text-rose-600 bg-[#eef2f7] shadow-[2px_2px_4px_#d1d9e6,-2px_-2px_4px_#ffffff] active:shadow-[inset_1px_1px_2px_#d1d9e6] transition-all shrink-0"
                         title="Xóa khỏi danh mục"
                       >
                         <Trash2 className="w-4 h-4" />

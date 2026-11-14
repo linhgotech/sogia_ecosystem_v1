@@ -31,8 +31,8 @@ export default function PasswordInput({
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className="relative flex items-center">
-      <div className="absolute left-4 text-amber-500 pointer-events-none">
+    <div className="relative flex items-center min-w-0">
+      <div className="absolute left-4 text-amber-500 pointer-events-none z-10">
         <Lock className="w-4 h-4" />
       </div>
       <input
@@ -46,7 +46,7 @@ export default function PasswordInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`w-full pl-11 pr-12 py-3.5 bg-[#eef2f7] rounded-xl text-slate-800 text-sm placeholder-slate-400 focus:outline-none shadow-[inset_3px_3px_7px_#d1d9e6,inset_-3px_-3px_7px_#ffffff] transition-all font-mono disabled:opacity-60 ${className}`}
+        className={`w-full min-w-0 appearance-none pl-11 pr-12 py-3.5 bg-[#eef2f7] rounded-xl text-slate-800 text-sm placeholder-slate-400 focus:outline-none shadow-[inset_3px_3px_7px_#d1d9e6,inset_-3px_-3px_7px_#ffffff] transition-all font-mono disabled:opacity-60 ${className}`}
       />
       <button
         type="button"
@@ -54,7 +54,7 @@ export default function PasswordInput({
         onClick={() => setVisible((prev) => !prev)}
         aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
         title={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-        className="absolute right-3 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-600 focus:outline-none transition-colors disabled:opacity-40"
+        className="absolute right-3 z-10 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-600 focus:outline-none transition-colors disabled:opacity-40"
       >
         {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
       </button>

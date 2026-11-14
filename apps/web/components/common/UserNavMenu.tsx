@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -31,10 +32,15 @@ export function UserNavMenu() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
+  const [mounted, setMounted] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState('');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Form edit profile state
   const [editName, setEditName] = useState('');
@@ -155,7 +161,7 @@ export function UserNavMenu() {
 
       {/* 3. MENU DROPDOWN KHOA HỌC CHUYÊN NGHIỆP */}
       {menuOpen && (
-        <div className="absolute right-0 top-13 w-72 sm:w-80 rounded-[24px] bg-[#eef2f7] p-4 shadow-[8px_8px_22px_#d1d9e6,-8px_-8px_22px_#ffffff] border border-white/70 z-50 animate-fadeIn space-y-3">
+        <div className="absolute right-0 top-full mt-3 w-[min(20rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-[24px] bg-[#eef2f7] p-4 shadow-[8px_8px_22px_#d1d9e6,-8px_-8px_22px_#ffffff] border border-white/70 z-[70] animate-fadeIn space-y-3">
           {/* HEADER PROFILE CARD */}
           {isAuthenticated && user ? (
             <div className="p-3.5 rounded-2xl bg-[#eef2f7] shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] flex items-center space-x-3">
@@ -285,27 +291,59 @@ export function UserNavMenu() {
                 </Link>
               </>
             )}
+
+            {/* ĐIỀU HƯỚNG NHANH TRÊN THIẾT BỊ NHỎ (< 1024px) */}
+            <div className="lg:hidden pt-2.5 mt-2 border-t border-[#d1d9e6]/70 space-y-1">
+              <div className="px-2 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                Điều Hướng Phân Hệ
+              </div>
+              <Link
+                href="/so-gia"
+                onClick={() => setMenuOpen(false)}
+                className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-[#e5ebf3] hover:text-amber-600 transition-colors"
+              >
+                <Search className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span>Tìm Kiếm Nguồn So Giá</span>
+              </Link>
+              <Link
+                href="/saved-sources"
+                onClick={() => setMenuOpen(false)}
+                className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-[#e5ebf3] hover:text-amber-600 transition-colors"
+              >
+                <Bookmark className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span>Nguồn Đã Lưu &amp; Giám Sát</span>
+              </Link>
+              <Link
+                href="/tai-san-so-sanh/nong-co/EF494T"
+                onClick={() => setMenuOpen(false)}
+                className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-[#e5ebf3] hover:text-teal-700 transition-colors"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                <span>Phân Hệ Thẩm Định Giá</span>
+              </Link>
+            </div>
           </div>
         </div>
       )}
 
-      {/* 4. MODAL CHỈNH SỬA THÔNG TIN */}
-      {showEditModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md rounded-[28px] bg-[#eef2f7] p-6 sm:p-7 shadow-[10px_10px_25px_#d1d9e6,-10px_-10px_25px_#ffffff] border border-white/60 space-y-5">
+      {/* 4. MODAL CHỈNH SỬA THÔNG TIN (PORTAL RA BODY ĐỂ KHÔNG BỊ HEADER STICKY CHE KHUẤT) */}
+      {showEditModal && mounted && createPortal(
+        <div className="fixed inset-0 z-[80] overflow-y-auto bg-slate-900/45 backdrop-blur-sm p-3 sm:p-4 animate-fadeIn">
+          <div className="min-h-full flex items-center justify-center py-4">
+            <div className="w-full max-w-md rounded-[28px] bg-[#eef2f7] p-5 sm:p-7 shadow-[10px_10px_25px_#d1d9e6,-10px_-10px_25px_#ffffff] border border-white/60 space-y-5">
             <div className="flex items-center justify-between pb-1 border-b border-slate-200/60">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] flex items-center justify-center">
+              <div className="flex items-center space-x-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] flex items-center justify-center shrink-0">
                   <Edit3 className="w-4 h-4" />
                 </div>
-                <h3 className="text-base font-black text-slate-800">
+                <h3 className="text-base font-black text-slate-800 truncate">
                   Chỉnh Sửa Thông Tin Cá Nhân
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowEditModal(false)}
-                className="w-8 h-8 rounded-xl bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_1px_1px_3px_#d1d9e6] flex items-center justify-center text-slate-500 hover:text-slate-800"
+                className="w-8 h-8 rounded-xl bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] active:shadow-[inset_1px_1px_3px_#d1d9e6] flex items-center justify-center text-slate-500 hover:text-slate-800 shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -382,16 +420,19 @@ export function UserNavMenu() {
                 </button>
               </div>
             </form>
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {/* TOAST MESSAGE */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 p-3.5 rounded-2xl bg-slate-800 text-white shadow-[6px_6px_16px_rgba(0,0,0,0.25)] flex items-center gap-2 text-xs font-bold animate-fadeIn">
+      {/* TOAST MESSAGE (PORTAL RA BODY) */}
+      {toastMessage && mounted && createPortal(
+        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[90] max-w-[calc(100vw-2rem)] p-3.5 rounded-2xl bg-slate-800 text-white shadow-[6px_6px_16px_rgba(0,0,0,0.25)] flex items-center gap-2 text-xs font-bold animate-fadeIn">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
           <span>{toastMessage}</span>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

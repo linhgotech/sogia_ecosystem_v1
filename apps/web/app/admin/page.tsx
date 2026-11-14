@@ -964,8 +964,9 @@ export default function AdminDashboardPage() {
 
             {/* MODAL THÊM CẤU HÌNH AFFILIATE MỚI */}
             {showAddModal && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
-                <div className="w-full max-w-lg p-6 bg-[#eef2f7] rounded-3xl shadow-[12px_12px_28px_#d1d9e6,-12px_-12px_28px_#ffffff] border border-white/60 space-y-4">
+              <div className="fixed inset-0 z-[80] overflow-y-auto bg-slate-900/45 backdrop-blur-sm p-3 sm:p-4 animate-fadeIn">
+                <div className="min-h-full flex items-center justify-center py-4">
+                  <div className="w-full max-w-lg p-5 sm:p-6 bg-[#eef2f7] rounded-3xl shadow-[12px_12px_28px_#d1d9e6,-12px_-12px_28px_#ffffff] border border-white/60 space-y-4">
                   <div className="flex justify-between items-center pb-2 border-b border-slate-200">
                     <h4 className="text-base font-black text-slate-800">
                       Thêm Mạng Lưới Affiliate Đối Tác
@@ -1104,6 +1105,7 @@ export default function AdminDashboardPage() {
                       </button>
                     </div>
                   </form>
+                  </div>
                 </div>
               </div>
             )}

@@ -48,7 +48,7 @@ export default function SystemToast({ toast, onClose, durationMs = 4500 }: Syste
 
   return (
     <div
-      className="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-[calc(100%-2rem)] animate-in slide-in-from-top-3 fade-in duration-200"
+      className="fixed top-20 right-4 sm:right-6 z-[90] max-w-sm w-[calc(100vw-2rem)] animate-in slide-in-from-top-3 fade-in duration-200"
       role="status"
       aria-live="polite"
     >

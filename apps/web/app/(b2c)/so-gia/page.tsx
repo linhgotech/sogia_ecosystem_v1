@@ -297,21 +297,21 @@ function SoGiaContent() {
       </div>
 
       {/* SEARCH / SCAN INPUT BOX - RECESSED NEUMORPHIC WELL */}
-      <div className="bg-[#eef2f7] rounded-[24px] p-4 sm:p-5 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50 space-y-4">
-        <form onSubmit={onSubmit} className="relative flex items-center">
+      <div className="bg-[#eef2f7] rounded-[24px] p-3.5 sm:p-5 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50 space-y-4">
+        <form onSubmit={onSubmit} className="flex flex-col sm:flex-row sm:relative items-stretch sm:items-center gap-2.5 sm:gap-0">
           <input
             type="text"
             required
             value={queryInput}
             onChange={(e) => setQueryInput(e.target.value)}
             placeholder="Nhập tên sản phẩm hoặc dán đường link Shopee, Lazada, TikTok Shop vào đây..."
-            className="w-full pl-6 pr-36 py-4 rounded-2xl bg-[#eef2f7] text-slate-800 placeholder-slate-400 text-sm font-medium focus:outline-none shadow-[inset_4px_4px_8px_#d1d9e6,inset_-4px_-4px_8px_#ffffff] transition-all"
+            className="w-full min-w-0 px-4 sm:pl-6 sm:pr-44 py-3.5 sm:py-4 rounded-2xl bg-[#eef2f7] text-slate-800 placeholder-slate-400 text-sm font-medium focus:outline-none shadow-[inset_4px_4px_8px_#d1d9e6,inset_-4px_-4px_8px_#ffffff] transition-all"
           />
 
           <button
             type="submit"
             disabled={loading}
-            className="absolute right-2 px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[4px_4px_10px_rgba(245,158,11,0.4),-4px_-4px_10px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_5px_rgba(0,0,0,0.25)] transition-all flex items-center disabled:opacity-50"
+            className="w-full sm:w-auto sm:absolute sm:right-2 px-5 sm:px-6 py-3 sm:py-2.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[4px_4px_10px_rgba(245,158,11,0.4),-4px_-4px_10px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_5px_rgba(0,0,0,0.25)] transition-all flex items-center justify-center shrink-0 disabled:opacity-50"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Search className="w-4 h-4 mr-1.5" />}
             So Giá Ngay
@@ -499,8 +499,8 @@ function SoGiaContent() {
 
           {/* SYNCHRONIZED COMPARATIVE PRODUCTS - EACH IS A PROMINENT ROW CARD */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-1">
-              <div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
+              <div className="min-w-0">
                 <h2 className="text-lg font-black text-slate-800 tracking-tight">
                   Bảng So Giá Toàn Diện ({result.comparativeProducts.length} Nguồn Đồng Bộ)
                 </h2>
@@ -509,7 +509,7 @@ function SoGiaContent() {
                 </p>
               </div>
 
-              <span className="text-xs font-mono font-bold text-amber-600 bg-[#eef2f7] px-3 py-1 rounded-lg shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]">
+              <span className="self-start sm:self-auto whitespace-nowrap text-xs font-mono font-bold text-amber-600 bg-[#eef2f7] px-3 py-1 rounded-lg shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] shrink-0">
                 {visibleCount} / {result.comparativeProducts.length} nguồn đã nạp
               </span>
             </div>
@@ -533,7 +533,7 @@ function SoGiaContent() {
                 return (
                   <div
                     key={item.id || index}
-                    className={`relative rounded-2xl p-5 transition-all duration-300 ${
+                    className={`relative overflow-hidden rounded-2xl p-4 sm:p-5 transition-all duration-300 ${
                       item.rank === 1
                         ? 'bg-[#eef2f7] shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border-2 border-amber-400/60'
                         : item.rank <= 3
@@ -543,22 +543,22 @@ function SoGiaContent() {
                   >
                     {/* IF LOCKED: SHOW GLASSMORPHIC LOCK OVERLAY */}
                     {isLocked ? (
-                      <div className="relative">
-                        {/* BLURRED MOCK ROW */}
-                        <div className="filter blur-[4px] select-none opacity-40 pointer-events-none flex flex-col md:flex-row justify-between items-center gap-4">
-                          <div className="flex items-center space-x-4 w-full">
-                            <div className="w-10 h-10 rounded-full bg-slate-300 flex items-center justify-center font-bold">
+                      <div className="relative min-h-[124px] sm:min-h-[84px] flex items-center overflow-hidden rounded-xl">
+                        {/* BLURRED MOCK ROW (BEHIND OVERLAY SO IT NEVER CLIPS TEXT) */}
+                        <div className="absolute inset-0 filter blur-[4px] select-none opacity-35 pointer-events-none flex flex-col md:flex-row justify-between items-center gap-4 px-2 overflow-hidden">
+                          <div className="flex items-center space-x-4 w-full min-w-0">
+                            <div className="w-10 h-10 rounded-full bg-slate-300 flex items-center justify-center font-bold shrink-0">
                               {item.rank}
                             </div>
-                            <div className="space-y-1">
+                            <div className="space-y-1 min-w-0">
                               <span className="text-xs font-bold text-amber-600 uppercase">
                                 {item.sourceTypeName}
                               </span>
-                              <h3 className="text-sm font-bold text-slate-800">{item.productName}</h3>
-                              <p className="text-xs text-slate-500">{item.sellerName}</p>
+                              <h3 className="text-sm font-bold text-slate-800 truncate">{item.productName}</h3>
+                              <p className="text-xs text-slate-500 truncate">{item.sellerName}</p>
                             </div>
                           </div>
-                          <div className="text-right whitespace-nowrap">
+                          <div className="text-right whitespace-nowrap shrink-0">
                             <span className="text-2xl font-black text-amber-600 font-mono">
                               ***.000 đ
                             </span>
@@ -566,12 +566,12 @@ function SoGiaContent() {
                         </div>
 
                         {/* EXCLUSIVE LOCK BADGE OVERLAY */}
-                        <div className="absolute inset-0 flex flex-col sm:flex-row items-center justify-between gap-3 p-2 bg-[#eef2f7]/85 backdrop-blur-[2px] rounded-xl">
-                          <div className="flex items-center space-x-3 text-left">
+                        <div className="relative z-10 w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 bg-[#eef2f7]/85 backdrop-blur-[2px] rounded-xl">
+                          <div className="flex items-start sm:items-center space-x-3 text-left min-w-0">
                             <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-600 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff] flex items-center justify-center shrink-0">
                               <Lock className="w-5 h-5 text-amber-500" />
                             </div>
-                            <div>
+                            <div className="min-w-0">
                               <div className="inline-flex items-center text-[10px] font-black uppercase text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                                 Top {item.rank} • Nguồn Sỉ Chất Lượng Nhất
                               </div>
@@ -584,10 +584,10 @@ function SoGiaContent() {
                             </div>
                           </div>
 
-                          <div className="flex items-center space-x-2 shrink-0">
+                          <div className="flex items-center w-full sm:w-auto shrink-0">
                             <Link
                               href="/login"
-                              className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all whitespace-nowrap"
+                              className="w-full sm:w-auto text-center px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)] transition-all whitespace-nowrap"
                             >
                               Đăng Nhập Mở Khóa
                             </Link>
@@ -596,12 +596,12 @@ function SoGiaContent() {
                       </div>
                     ) : (
                       /* UNLOCKED FULL ROW DESIGN - PROMINENT NEUMORPHIC ROW */
-                      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 min-w-0">
                         {/* LEFT: RANK, BADGE, SELLER & PRODUCT INFO */}
-                        <div className="flex items-start space-x-3.5 flex-1">
+                        <div className="flex items-start space-x-3 sm:space-x-3.5 flex-1 min-w-0 w-full">
                           {/* RANK BADGE */}
                           <div
-                            className={`w-10 h-10 rounded-full flex items-center justify-center font-black text-sm shrink-0 ${
+                            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-sm shrink-0 ${
                               item.rank === 1
                                 ? 'bg-gradient-to-br from-amber-400 to-amber-500 text-white shadow-[3px_3px_7px_rgba(245,158,11,0.4),-3px_-3px_7px_#ffffff]'
                                 : item.rank <= 3
@@ -612,8 +612,8 @@ function SoGiaContent() {
                             {item.rank}
                           </div>
 
-                          <div className="space-y-1">
-                            <div className="flex flex-wrap items-center gap-2">
+                          <div className="space-y-1 min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                               <span
                                 className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${
                                   item.rank === 1
@@ -633,31 +633,31 @@ function SoGiaContent() {
                               )}
 
                               <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/90 px-2 py-0.5 rounded-full flex items-center border border-emerald-300">
-                                <ShieldCheck className="w-3 h-3 mr-1 text-emerald-600" />
+                                <ShieldCheck className="w-3 h-3 mr-1 text-emerald-600 shrink-0" />
                                 Tin cậy: {item.provenanceScore || 96}/100
                               </span>
                             </div>
 
-                            <h3 className="text-sm sm:text-base font-bold text-slate-800">
+                            <h3 className="text-sm sm:text-base font-bold text-slate-800 break-words">
                               {item.productName}
                             </h3>
 
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 pt-0.5">
-                              <span className="font-semibold text-slate-700 flex items-center">
-                                <Store className="w-3.5 h-3.5 mr-1 text-slate-400" />
-                                {item.sellerName}
+                              <span className="font-semibold text-slate-700 flex items-center min-w-0">
+                                <Store className="w-3.5 h-3.5 mr-1 text-slate-400 shrink-0" />
+                                <span className="break-words">{item.sellerName}</span>
                               </span>
 
                               {item.wholesalerLocation && (
                                 <span className="flex items-center text-[11px]">
-                                  <MapPin className="w-3 h-3 mr-1 text-slate-400" />
+                                  <MapPin className="w-3 h-3 mr-1 text-slate-400 shrink-0" />
                                   {item.wholesalerLocation}
                                 </span>
                               )}
 
                               {item.contactHotline && (
                                 <span className="flex items-center text-[11px] text-amber-700 font-semibold">
-                                  <PhoneCall className="w-3 h-3 mr-1 text-amber-600" />
+                                  <PhoneCall className="w-3 h-3 mr-1 text-amber-600 shrink-0" />
                                   {item.contactHotline}
                                 </span>
                               )}
@@ -666,11 +666,11 @@ function SoGiaContent() {
                         </div>
 
                         {/* RIGHT: PRICE, SAVINGS & ACTION BUTTON */}
-                        <div className="flex items-center justify-between md:justify-end w-full md:w-auto gap-5 border-t md:border-t-0 border-slate-200/60 pt-3 md:pt-0">
-                          <div className="text-left md:text-right">
+                        <div className="flex flex-col sm:flex-row sm:items-center md:justify-end w-full md:w-auto gap-3 sm:gap-4 border-t md:border-t-0 border-slate-200/60 pt-3 md:pt-0 shrink-0 max-w-full">
+                          <div className="text-left md:text-right min-w-0">
                             <span className="text-[10px] text-slate-400 block font-medium">Giá phân phối:</span>
                             <span
-                              className={`text-xl sm:text-2xl font-black font-mono ${
+                              className={`inline-block text-xl sm:text-2xl font-black font-mono whitespace-nowrap ${
                                 item.rank === 1 ? 'text-amber-600' : 'text-slate-800'
                               }`}
                             >
@@ -684,53 +684,56 @@ function SoGiaContent() {
                             )}
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0">
-                            {/* NÚT KIỂM CHỨNG ĐẠO ĐỨC & SHA-256 */}
-                            <button
-                              type="button"
-                              onClick={() => setSelectedProofItem(item)}
-                              className="px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] hover:text-emerald-800 active:shadow-[inset_1px_1px_2px_#d1d9e6] transition-all flex items-center gap-1.5"
-                              title="Kiểm tra nguồn gốc & mã băm SHA-256"
-                            >
-                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                              <span className="hidden sm:inline">Kiểm Chứng</span>
-                            </button>
+                          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+                            <div className="flex items-center gap-2">
+                              {/* NÚT KIỂM CHỨNG ĐẠO ĐỨC & SHA-256 */}
+                              <button
+                                type="button"
+                                onClick={() => setSelectedProofItem(item)}
+                                className="px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] hover:text-emerald-800 active:shadow-[inset_1px_1px_2px_#d1d9e6] transition-all flex items-center gap-1.5"
+                                title="Kiểm tra nguồn gốc & mã băm SHA-256"
+                              >
+                                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span className="hidden sm:inline">Kiểm Chứng</span>
+                              </button>
 
-                            {/* NÚT LƯU / BỎ LƯU NGUỒN TIN CẬY (ON/OFF TOGGLE) */}
-                            <button
-                              type="button"
-                              onClick={() => handleSaveSource(item)}
-                              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                                savedItemIds.includes(item.id)
-                                  ? 'text-amber-700 bg-amber-100/90 border border-amber-300 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]'
-                                  : 'text-slate-600 bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] hover:text-amber-600 active:shadow-[inset_1px_1px_2px_#d1d9e6]'
-                              }`}
-                              title={savedItemIds.includes(item.id) ? 'Bấm để bỏ lưu nguồn này' : 'Bấm để lưu nguồn này vào Nguồn Của Tôi'}
-                            >
-                              <Bookmark className={`w-3.5 h-3.5 ${savedItemIds.includes(item.id) ? 'fill-amber-600 text-amber-600' : ''}`} />
-                              <span className="hidden sm:inline">
-                                {savedItemIds.includes(item.id) ? 'Đã Lưu' : 'Lưu Nguồn'}
-                              </span>
-                            </button>
+                              {/* NÚT LƯU / BỎ LƯU NGUỒN TIN CẬY (ON/OFF TOGGLE) */}
+                              <button
+                                type="button"
+                                onClick={() => handleSaveSource(item)}
+                                className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                                  savedItemIds.includes(item.id)
+                                    ? 'text-amber-700 bg-amber-100/90 border border-amber-300 shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff]'
+                                    : 'text-slate-600 bg-[#eef2f7] shadow-[2px_2px_5px_#d1d9e6,-2px_-2px_5px_#ffffff] hover:text-amber-600 active:shadow-[inset_1px_1px_2px_#d1d9e6]'
+                                }`}
+                                title={savedItemIds.includes(item.id) ? 'Bấm để bỏ lưu nguồn này' : 'Bấm để lưu nguồn này vào Nguồn Của Tôi'}
+                              >
+                                <Bookmark className={`w-3.5 h-3.5 shrink-0 ${savedItemIds.includes(item.id) ? 'fill-amber-600 text-amber-600' : ''}`} />
+                                <span className="hidden sm:inline">
+                                  {savedItemIds.includes(item.id) ? 'Đã Lưu' : 'Lưu Nguồn'}
+                                </span>
+                              </button>
+                            </div>
 
                             {item.productUrl ? (
                               <a
                                 href={item.productUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center transition-all ${
+                                className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center whitespace-nowrap transition-all ${
                                   item.rank === 1
                                     ? 'text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500'
                                     : 'text-slate-700 bg-[#eef2f7] shadow-[3px_3px_8px_#d1d9e6,-3px_-3px_8px_#ffffff] hover:text-amber-600 active:shadow-[inset_2px_2px_4px_#d1d9e6]'
                                 }`}
                               >
-                                Xem Nguồn <ExternalLink className="w-3.5 h-3.5 ml-1" />
+                                <span>Xem Nguồn</span>
+                                <ExternalLink className="w-3.5 h-3.5 ml-1 shrink-0" />
                               </a>
                             ) : (
                               <button
                                 type="button"
                                 disabled
-                                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6] opacity-60"
+                                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 bg-[#eef2f7] shadow-[inset_2px_2px_4px_#d1d9e6] opacity-60 whitespace-nowrap"
                               >
                                 Tham Khảo
                               </button>

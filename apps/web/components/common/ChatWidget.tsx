@@ -51,7 +51,7 @@ export function ChatWidget({ currentSku }: { currentSku?: string }) {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-40">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
@@ -63,7 +63,7 @@ export function ChatWidget({ currentSku }: { currentSku?: string }) {
       )}
 
       {isOpen && (
-        <div className="bg-[#eef2f7] rounded-[24px] shadow-[10px_10px_26px_#cacedb,-10px_-10px_26px_#ffffff] border border-white/60 w-96 max-w-[90vw] h-[520px] flex flex-col overflow-hidden animate-fade-in">
+        <div className="bg-[#eef2f7] rounded-[24px] shadow-[10px_10px_26px_#cacedb,-10px_-10px_26px_#ffffff] border border-white/60 w-[calc(100vw-2rem)] sm:w-96 h-[min(520px,calc(100dvh-6rem))] flex flex-col overflow-hidden animate-fade-in">
           {/* HEADER */}
           <div className="p-4 border-b border-[#d1d9e6]/60 flex justify-between items-center bg-[#eef2f7]">
             <div className="flex items-center space-x-2.5">

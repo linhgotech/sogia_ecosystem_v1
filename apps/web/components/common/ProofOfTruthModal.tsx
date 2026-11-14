@@ -41,8 +41,9 @@ export function ProofOfTruthModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg p-6 sm:p-8 bg-[#eef2f7] rounded-3xl shadow-[14px_14px_32px_#d1d9e6,-14px_-14px_32px_#ffffff] border border-white/60">
+    <div className="fixed inset-0 z-[80] overflow-y-auto bg-slate-900/45 backdrop-blur-sm p-3 sm:p-4 animate-fadeIn">
+      <div className="min-h-full flex items-center justify-center py-4">
+        <div className="relative w-full max-w-lg p-5 sm:p-8 bg-[#eef2f7] rounded-3xl shadow-[14px_14px_32px_#d1d9e6,-14px_-14px_32px_#ffffff] border border-white/60">
         {/* Nút đóng */}
         <button
           onClick={onClose}
@@ -83,19 +84,19 @@ export function ProofOfTruthModal({
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Đối tượng định giá / khảo sát:</span>
-              <span className="font-semibold text-slate-800 text-right max-w-[240px] truncate">
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-slate-500 shrink-0">Đối tượng định giá / khảo sát:</span>
+              <span className="font-semibold text-slate-800 text-right min-w-0 break-words">
                 {productName}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Đơn vị cung ứng thực tế:</span>
-              <span className="font-semibold text-slate-800">{sellerName}</span>
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-slate-500 shrink-0">Đơn vị cung ứng thực tế:</span>
+              <span className="font-semibold text-slate-800 text-right min-w-0 break-words">{sellerName}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Giá trị niêm yết chuẩn hóa:</span>
-              <span className="font-bold text-amber-600">
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-slate-500 shrink-0">Giá trị niêm yết chuẩn hóa:</span>
+              <span className="font-bold text-amber-600 text-right whitespace-nowrap">
                 {price ? price.toLocaleString('vi-VN') + ' đ' : 'Liên hệ thẩm định'}
               </span>
             </div>
@@ -103,7 +104,7 @@ export function ProofOfTruthModal({
         </div>
 
         {/* 4 Tiêu chí kiểm soát đạo đức thông tin */}
-        <div className="grid grid-cols-2 gap-3 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
           <div className="p-3 rounded-xl bg-[#eef2f7] shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] border border-white/50">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-700 mb-1">
               <Globe className="w-3.5 h-3.5 text-blue-500" />
@@ -174,7 +175,7 @@ export function ProofOfTruthModal({
         </div>
 
         {/* Nút hành động */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           {sourceUrl && (
             <a
               href={sourceUrl}
@@ -191,6 +192,7 @@ export function ProofOfTruthModal({
           >
             Đóng
           </button>
+        </div>
         </div>
       </div>
     </div>

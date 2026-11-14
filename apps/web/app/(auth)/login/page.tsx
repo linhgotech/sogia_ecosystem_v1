@@ -240,8 +240,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[85vh] flex flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-[#eef2f7] rounded-[28px] p-8 sm:p-10 shadow-[10px_10px_22px_#d1d9e6,-10px_-10px_22px_#ffffff] space-y-6 border border-white/40">
+    <div className="min-h-[85vh] flex flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-12">
+      <div className="w-full max-w-md bg-[#eef2f7] rounded-[28px] p-5 sm:p-10 shadow-[10px_10px_22px_#d1d9e6,-10px_-10px_22px_#ffffff] space-y-6 border border-white/40">
         {/* HEADER: Đổi text LOGIN -> HỆ THỐNG SO GIÁ & bỏ text HỆ THỐNG SO GIÁ bên phải */}
         <div className="flex items-center space-x-3 border-b border-[#d1d9e6]/50 pb-4">
           <div className="w-9 h-9 rounded-full bg-[#eef2f7] shadow-[3px_3px_7px_#d1d9e6,-3px_-3px_7px_#ffffff] flex items-center justify-center text-amber-500 font-bold shrink-0">
@@ -326,7 +326,7 @@ export default function LoginPage() {
                   </button>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className="shrink-0 rounded-xl overflow-hidden shadow-[3px_3px_7px_#d1d9e6,-3px_-3px_7px_#ffffff] bg-[#e2e8f0] h-[54px] w-[170px] flex items-center justify-center">
                     {captcha?.svgDataUri ? (
                       <img
@@ -350,7 +350,7 @@ export default function LoginPage() {
                     onChange={(e) => setCaptchaAnswer(e.target.value.toUpperCase())}
                     placeholder="Nhập 5 ký tự..."
                     maxLength={8}
-                    className="w-full px-3.5 py-3 bg-[#eef2f7] rounded-xl text-slate-800 text-sm font-mono font-black tracking-widest uppercase placeholder-slate-400 focus:outline-none shadow-[inset_3px_3px_7px_#d1d9e6,inset_-3px_-3px_7px_#ffffff]"
+                    className="w-full min-w-0 flex-1 px-3.5 py-3 bg-[#eef2f7] rounded-xl text-slate-800 text-sm font-mono font-black tracking-widest uppercase placeholder-slate-400 focus:outline-none shadow-[inset_3px_3px_7px_#d1d9e6,inset_-3px_-3px_7px_#ffffff]"
                   />
                 </div>
               </div>

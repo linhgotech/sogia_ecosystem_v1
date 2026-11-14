@@ -89,8 +89,9 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-lg bg-[#eef2f7] rounded-[28px] p-6 sm:p-8 shadow-[12px_12px_28px_#cacedb,-12px_-12px_28px_#ffffff] border border-white/60 space-y-6">
+    <div className="fixed inset-0 z-[80] overflow-y-auto bg-slate-900/45 backdrop-blur-sm p-3 sm:p-4 animate-fade-in">
+      <div className="min-h-full flex items-center justify-center py-4">
+        <div className="relative w-full max-w-lg bg-[#eef2f7] rounded-[28px] p-5 sm:p-8 shadow-[12px_12px_28px_#cacedb,-12px_-12px_28px_#ffffff] border border-white/60 space-y-6">
         {/* NÚT ĐÓNG */}
         <button
           onClick={onClose}
@@ -256,6 +257,7 @@ export function VietQRModal({ isOpen, onClose, skuCode, skuName }: VietQRModalPr
             </a>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

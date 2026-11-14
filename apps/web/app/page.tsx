@@ -55,20 +55,22 @@ export default function HomePage() {
           {/* UNIFIED SEARCH BOX */}
           <div className="max-w-2xl mx-auto pt-2">
             <div className="bg-[#eef2f7] rounded-[24px] p-2.5 sm:p-3.5 shadow-[8px_8px_18px_#d1d9e6,-8px_-8px_18px_#ffffff] border border-white/50">
-              <form onSubmit={handleSearch} className="relative flex items-center">
-                <div className="absolute left-4 text-slate-400">
-                  <Search className="w-5 h-5 text-amber-500" />
+              <form onSubmit={handleSearch} className="flex flex-col sm:flex-row sm:relative items-stretch sm:items-center gap-2.5 sm:gap-0">
+                <div className="relative flex-1 min-w-0 flex items-center">
+                  <div className="absolute left-3.5 sm:left-4 text-slate-400 pointer-events-none">
+                    <Search className="w-5 h-5 text-amber-500" />
+                  </div>
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Nhập tên sản phẩm hoặc dán link khảo sát..."
+                    className="w-full min-w-0 pl-11 sm:pl-12 pr-4 sm:pr-36 py-3.5 rounded-xl bg-[#eef2f7] text-slate-800 placeholder-slate-400 text-xs sm:text-sm font-medium focus:outline-none shadow-[inset_3px_3px_6px_#d1d9e6,inset_-3px_-3px_6px_#ffffff]"
+                  />
                 </div>
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Nhập tên sản phẩm hoặc dán link khảo sát..."
-                  className="w-full pl-12 pr-32 py-3.5 rounded-xl bg-[#eef2f7] text-slate-800 placeholder-slate-400 text-xs sm:text-sm font-medium focus:outline-none shadow-[inset_3px_3px_6px_#d1d9e6,inset_-3px_-3px_6px_#ffffff]"
-                />
                 <button
                   type="submit"
-                  className="absolute right-1.5 px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.25)] transition-all flex items-center"
+                  className="w-full sm:w-auto sm:absolute sm:right-1.5 px-5 py-3 sm:py-2.5 rounded-xl font-black text-xs uppercase tracking-wider text-white bg-gradient-to-r from-amber-400 to-amber-500 shadow-[3px_3px_8px_rgba(245,158,11,0.4),-3px_-3px_8px_#ffffff] hover:from-amber-500 hover:to-orange-500 active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.25)] transition-all flex items-center justify-center shrink-0"
                 >
                   So Giá <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </button>

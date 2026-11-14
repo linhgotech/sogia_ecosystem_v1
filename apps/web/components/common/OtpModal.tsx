@@ -86,8 +86,9 @@ export function OtpModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-md p-6 sm:p-8 bg-[#eef2f7] rounded-3xl shadow-[12px_12px_28px_#d1d9e6,-12px_-12px_28px_#ffffff] border border-white/60">
+    <div className="fixed inset-0 z-[80] overflow-y-auto bg-slate-900/45 backdrop-blur-sm p-3 sm:p-4 animate-fadeIn">
+      <div className="min-h-full flex items-center justify-center py-4">
+        <div className="relative w-full max-w-md p-5 sm:p-8 bg-[#eef2f7] rounded-3xl shadow-[12px_12px_28px_#d1d9e6,-12px_-12px_28px_#ffffff] border border-white/60">
         {/* Nút đóng */}
         <button
           onClick={onClose}
@@ -242,6 +243,7 @@ export function OtpModal({
             </button>
           </form>
         )}
+        </div>
       </div>
     </div>
   );
